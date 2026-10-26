@@ -79,7 +79,7 @@ public class FactoryPersistenceManagerClient extends AbstractCanvasPersistenceMa
         OutputStream outputStream = socket.getOutputStream();
         final ObjectOutputStream objOutStream = new ObjectOutputStream(outputStream);
         
-        objOutStream.writeObject(canvasModel);
+        objOutStream.writeObject((Object)canvasModel);
         
         objOutStream.flush();
         socket.close();

@@ -1,4 +1,4 @@
-package fr.tp.inf112.projects.robotsim.model;
+package MyPersistenceServer;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -17,7 +17,7 @@ import java.nio.file.Paths;
 import fr.tp.inf112.projects.canvas.model.Canvas;
 
 // FactoryPersistenceManagerServer
-// Save and load the factory on the server file system (fr.tp.inf112.projects.robotism/ServerFileSystem/)
+// Save and load the factory on the server file system (MyPersistenceServer/ServerFileSystem/)
 public class FactoryPersistenceManagerServer implements Runnable{
 	
 	private ServerSocket serverSocket;

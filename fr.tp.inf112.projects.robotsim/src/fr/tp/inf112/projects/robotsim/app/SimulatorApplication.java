@@ -9,16 +9,13 @@ import javax.swing.SwingUtilities;
 
 import fr.tp.inf112.projects.canvas.model.impl.BasicPoint;
 import fr.tp.inf112.projects.canvas.view.CanvasViewer;
-import fr.tp.inf112.projects.canvas.view.FileCanvasChooser;
 import fr.tp.inf112.projects.robotsim.model.Area;
 import fr.tp.inf112.projects.robotsim.model.Battery;
 import fr.tp.inf112.projects.robotsim.model.ChargingStation;
 import fr.tp.inf112.projects.robotsim.model.Conveyor;
 import fr.tp.inf112.projects.robotsim.model.Door;
 import fr.tp.inf112.projects.robotsim.model.Factory;
-import fr.tp.inf112.projects.robotsim.model.FactoryPersistenceManager;
 import fr.tp.inf112.projects.robotsim.model.FactoryPersistenceManagerClient;
-import fr.tp.inf112.projects.robotsim.model.FactoryPersistenceManagerServer;
 import fr.tp.inf112.projects.robotsim.model.Machine;
 import fr.tp.inf112.projects.robotsim.model.RemoteFileCanvasChooser;
 import fr.tp.inf112.projects.robotsim.model.Robot;
@@ -42,8 +39,8 @@ public class SimulatorApplication {
 		
 		int portNumber = 8800;
 		
-		final Thread threadPersistenceServer = new Thread(new FactoryPersistenceManagerServer(portNumber));
-		threadPersistenceServer.start();
+		//final Thread threadPersistenceServer = new Thread(new FactoryPersistenceManagerServer(portNumber));
+		//threadPersistenceServer.start();
 		
 		final int sizeX = 200;
 		final int sizeY = 200;

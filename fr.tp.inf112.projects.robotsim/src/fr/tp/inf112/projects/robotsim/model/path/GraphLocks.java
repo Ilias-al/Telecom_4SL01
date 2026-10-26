@@ -1,5 +1,6 @@
 package fr.tp.inf112.projects.robotsim.model.path;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -9,9 +10,11 @@ import fr.tp.inf112.projects.robotsim.model.Position;
 // Stores a lock for each graph node.
 // Used for robots synchronization
 // TODO serializable ??
-public class GraphLocks {
+public class GraphLocks implements Serializable{
 	
-	private ArrayList<ArrayList<Lock>> lockMatrix;
+	private static final long serialVersionUID = 7768754867835584352L;
+
+	private transient ArrayList<ArrayList<Lock>> lockMatrix;
 	
 	private final int dimensionX,dimensionY,resolution;
 	
@@ -21,7 +24,25 @@ public class GraphLocks {
 		this.dimensionY = dimensionY;
 		this.resolution = resolution;
 	
-		// init the lock Matrix
+		initLocks();
+		
+	}
+	
+	
+	public Lock getLock(Position position)
+	{
+		if (lockMatrix == null)
+		{
+			initLocks();
+		}
+		int graphX = position.getxCoordinate() / resolution;
+		int graphY = position.getyCoordinate() / resolution;
+		return lockMatrix.get(graphY).get(graphX);
+	}
+	
+	// init the lock Matrix
+	private void initLocks()
+	{
 		lockMatrix = new ArrayList<ArrayList<Lock>>();
 		for (int y =0; y < dimensionY;y++)
 		{
@@ -32,15 +53,6 @@ public class GraphLocks {
 				lockMatrix.get(y).add(new ReentrantLock());
 			}
 		}
-		
-	}
-	
-	
-	public Lock getLock(Position position)
-	{
-		int graphX = position.getxCoordinate() / resolution;
-		int graphY = position.getyCoordinate() / resolution;
-		return lockMatrix.get(graphY).get(graphX);
 	}
 }
 
