@@ -1,5 +1,8 @@
 package fr.tp.inf112.projects.robotsim.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import fr.tp.inf112.projects.canvas.model.Style;
 import fr.tp.inf112.projects.canvas.model.impl.RGBColor;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
@@ -7,8 +10,10 @@ import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 
 public class Door extends Component {
 
+	@JsonProperty("serialVersionUID")
 	private static final long serialVersionUID = 4038942468211075735L;
 
+	@JsonProperty("THICKNESS")
 	private static final int THICKNESS = 1;
 	
 	private static int computexCoordinate(final Room room,
@@ -69,11 +74,17 @@ public class Door extends Component {
 		return new RectangularShape(xCoordinate, yCoordinate, THICKNESS, doorWidth);
 	}
 	
+	@JsonProperty("open")
 	private boolean open;
 	
+	@JsonBackReference("Room-Door")
+	@JsonProperty("room")
 	private final Room room;
 	
 	private static final Style OPEN_STYLE = new ComponentStyle(RGBColor.WHITE, null, 0, null);
+	
+	public Door() {this(null,null,0,0,false,null);}
+	
 	
 	public Door(final Room room,
 				final Room.WALL wall,
@@ -81,12 +92,12 @@ public class Door extends Component {
 				final int doorWidth,
 				final boolean open,
 				final String name) {
-		super(room.getFactory(),
-			  createShape(room, wall, offset, doorWidth),
+		super(room == null ? null : room.getFactory(),
+				room == null ? null : createShape(room, wall, offset, doorWidth),
 			  name);
 		
 		this.room = room;
-		this.room.addDoor(this);
+		if (room != null) {this.room.addDoor(this);}
 		this.open = open;
 	}
 	

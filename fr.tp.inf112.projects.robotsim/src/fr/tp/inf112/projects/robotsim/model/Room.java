@@ -3,28 +3,43 @@ package fr.tp.inf112.projects.robotsim.model;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 
 public class Room extends Component {
 	
+	@JsonProperty("serialVersionUID")
 	private static final long serialVersionUID = 1449569724908316962L;
 
 	public static enum WALL {LEFT, TOP, RIGHT, BOTTOM};
-	
+
+	@JsonProperty("WALL_THICKNESS")
 	private static final int WALL_THICKNESS = 5;
 	
+	@JsonProperty("leftWall")
 	private final PositionedShape leftWall;
 	
+	@JsonProperty("rightWall")
 	private final PositionedShape rightWall;
 	
+	@JsonProperty("topWall")
 	private final PositionedShape topWall;
 	
+	@JsonProperty("bottomWall")
 	private final PositionedShape bottomWall;
 	
+	@JsonProperty("areas")
 	private final List<Area> areas;
 
+	@JsonManagedReference("Room-Door")
+	@JsonProperty("doors")
 	private final List<Door> doors;
+	
+	public Room() {this(null,null,null);}
 
 	public Room(final Factory factory,
 				final RectangularShape shape,
@@ -41,14 +56,17 @@ public class Room extends Component {
 	}
 	
 	protected boolean addArea(final Area area) {
+		if (areas == null) { return false;}
 		return areas.add(area);
 	}
 	
 	protected boolean addDoor(final Door door) {
+		if (doors == null) { return false;}
 		return doors.add(door);
 	}
 	
 	public List<Area> getAreas() {
+		//System.out.println(bottomWall.toString());
 		return areas;
 	}
 
@@ -78,6 +96,7 @@ public class Room extends Component {
 		return true;
 	}
 	
+	@JsonIgnore
 	private Door getOverlayedDoor(final PositionedShape shape) {
 		for (final Door door : getDoors()) {
 			if (door.overlays(shape)) {

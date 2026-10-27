@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.locks.Lock;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import fr.tp.inf112.projects.canvas.model.Style;
 import fr.tp.inf112.projects.canvas.model.impl.RGBColor;
 import fr.tp.inf112.projects.robotsim.model.motion.Motion;
@@ -17,26 +20,36 @@ import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 
 public class Robot extends Component {
 	
+	@JsonProperty("serialVersionUID")
 	private static final long serialVersionUID = -1218857231970296747L;
 
+	@JsonProperty("STYLE")
 	private static final Style STYLE = new ComponentStyle(RGBColor.GREEN, RGBColor.BLACK, 3.0f, null);
 
+	@JsonProperty("BLOCKED_STYLE ")
 	private static final Style BLOCKED_STYLE = new ComponentStyle(RGBColor.RED, RGBColor.BLACK, 3.0f, new float[]{4.0f});
 
+	@JsonProperty("battery")
 	private final Battery battery;
 	
+	@JsonProperty("speed")
 	private int speed;
 	
+	@JsonProperty("targetComponents")
 	private List<Component> targetComponents;
 	
+	@JsonIgnore
 	private transient Iterator<Component> targetComponentsIterator;
 	
 	private Component currTargetComponent;
 	
+	@JsonIgnore
 	private transient Iterator<Position> currentPathPositionsIter;
 	
+	@JsonIgnore
 	private transient boolean blocked;
 	
+	@JsonProperty("blockedTargetPosition")
 	private Position blockedTargetPosition;
 	
 	private FactoryPathFinder pathFinder;
@@ -45,6 +58,8 @@ public class Robot extends Component {
 	
 	private Random random;
 
+	public Robot() { this(null,null,null,null,null,"null");}
+	
 	public Robot(final Factory factory,
 				 final FactoryPathFinder pathFinder,
 				 final GraphLocks graphLocks,
@@ -103,6 +118,7 @@ public class Robot extends Component {
 		return getTargetComponents().remove(targetComponent);
 	}
 	
+	@JsonIgnore
 	@Override
 	public boolean isMobile() {
 		return true;
@@ -110,8 +126,6 @@ public class Robot extends Component {
 
 	@Override
 	public boolean behave() {
-		
-		
 		
 		if (getTargetComponents().isEmpty()) {
 			return false;
@@ -204,6 +218,7 @@ public class Robot extends Component {
 		return motion.moveToTarget();
 	}
 	
+	@JsonIgnore
 	@Override
 	public Position getPosition() {
 		return super.getPosition();
@@ -246,6 +261,7 @@ public class Robot extends Component {
 		return new Motion(getPosition(), targetPosition);
 	}
 	
+	@JsonIgnore
 	private Position getTargetPosition() {
 		if (currentPathPositionsIter == null) {
 			computePathToCurrentTargetComponent();
@@ -256,6 +272,7 @@ public class Robot extends Component {
 		return this.blockedTargetPosition == null ? currentPathPositionsIter.next() : this.blockedTargetPosition;
 	}
 	
+	@JsonIgnore
 	public boolean isLivelyLocked() {
 	    if (blockedTargetPosition == null) {
 	        return false;
@@ -284,6 +301,7 @@ public class Robot extends Component {
 		return true;
 	}
 	
+	@JsonIgnore
 	@Override
 	public Style getStyle() {
 		return blocked ? BLOCKED_STYLE : STYLE;

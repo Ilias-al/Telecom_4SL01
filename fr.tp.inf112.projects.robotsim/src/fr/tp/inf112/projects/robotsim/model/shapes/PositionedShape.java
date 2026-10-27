@@ -2,6 +2,9 @@ package fr.tp.inf112.projects.robotsim.model.shapes;
 
 import java.io.Serializable;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import fr.tp.inf112.projects.canvas.model.Shape;
 import fr.tp.inf112.projects.robotsim.model.Position;
 
@@ -28,6 +31,7 @@ public abstract class PositionedShape implements Shape, Serializable {
 		return 0;
 	}
 
+	@JsonProperty("position")
 	private final Position position;
 	
 	protected PositionedShape(final int xCoordinate,
@@ -36,13 +40,14 @@ public abstract class PositionedShape implements Shape, Serializable {
 	}
 
 	public abstract int getWidth();
-
+	
 	public abstract int getHeight();
 	
 	public boolean overlays(final PositionedShape shape) {
 		return getOverlayedSurface(shape) > 0.0f;
 	}
 	
+	@JsonIgnore
 	public float getOverlayedSurface(final PositionedShape shape) {
 		return xIntersectionLength(shape) * yIntersectionLength(shape);
 	}
@@ -59,6 +64,7 @@ public abstract class PositionedShape implements Shape, Serializable {
 		return position;
 	}
 
+	@JsonIgnore
 	public int getxCoordinate() {
 		return getPosition().getxCoordinate();
 	}
@@ -67,6 +73,7 @@ public abstract class PositionedShape implements Shape, Serializable {
 		return getPosition().setxCoordinate(xCoordinate);
 	}
 	
+	@JsonIgnore
 	public int getyCoordinate() {
 		return getPosition().getyCoordinate();
 	}

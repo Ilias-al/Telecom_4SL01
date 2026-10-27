@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import fr.tp.inf112.projects.canvas.controller.Observable;
 import fr.tp.inf112.projects.canvas.controller.Observer;
 import fr.tp.inf112.projects.canvas.model.Canvas;
@@ -14,18 +18,27 @@ import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 
 public class Factory extends Component implements Canvas, Observable {
 
+	@JsonProperty("serialVersionUID")
 	private static final long serialVersionUID = 5156526483612458192L;
 	
+	@JsonProperty("DEFAULT")
 	private static final ComponentStyle DEFAULT = new ComponentStyle(5.0f);
 
+	@JsonManagedReference
+	@JsonProperty("components")
     private final List<Component> components;
 
+	@JsonIgnore
 	private transient List<Observer> observers;
 
+	@JsonIgnore
 	private transient boolean simulationStarted;
 	
+	@JsonProperty("pathResolution")
 	private int pathResolution;
 
+	public Factory() { this(0,0,"null",0);}
+	
 	public Factory(final int width,
 				   final int height,
 				   final String name,
@@ -38,6 +51,7 @@ public class Factory extends Component implements Canvas, Observable {
 		simulationStarted = false;
 	}
 	
+	@JsonIgnore
 	protected List<Observer> getObservers() {
 		if (observers == null) {
 			observers = new ArrayList<>();
@@ -86,6 +100,7 @@ public class Factory extends Component implements Canvas, Observable {
 		return components;
 	}
 
+	@JsonIgnore
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Collection<Figure> getFigures() {
@@ -105,6 +120,7 @@ public class Factory extends Component implements Canvas, Observable {
 		return super.toString() + " components=" + components + "]";
 	}
 	
+	@JsonIgnore
 	public boolean isSimulationStarted() {
 		return simulationStarted;
 	}
@@ -140,6 +156,7 @@ public class Factory extends Component implements Canvas, Observable {
 		return true;
 	}
 	
+	@JsonIgnore
 	@Override
 	public Style getStyle() {
 		return DEFAULT;
@@ -166,6 +183,7 @@ public class Factory extends Component implements Canvas, Observable {
 		return false;
 	}
 	
+	@JsonIgnore
 	public Component getMobileComponentAt(	final Position position,
 											final Component ignoredComponent) {
 		if (position == null) {
@@ -175,6 +193,7 @@ public class Factory extends Component implements Canvas, Observable {
 		return getMobileComponentAt(new RectangularShape(position.getxCoordinate(), position.getyCoordinate(), 2, 2), ignoredComponent);
 	}
 	
+	@JsonIgnore
 	public Component getMobileComponentAt(	final PositionedShape shape,
 											final Component ignoredComponent) {
 		if (shape == null) {
