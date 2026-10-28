@@ -39,9 +39,6 @@ public class SimulatorApplication {
 		
 		int portNumber = 8800;
 		
-		//final Thread threadPersistenceServer = new Thread(new FactoryPersistenceManagerServer(portNumber));
-		//threadPersistenceServer.start();
-		
 		final int sizeX = 200;
 		final int sizeY = 200;
 		final int graphResolution = 5;

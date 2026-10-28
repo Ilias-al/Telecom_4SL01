@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-17">
+		<attributes>
+			<attribute name="module" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="src" path="src"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/fr.tp.inf112.projects.robotsim"/>
+	<classpathentry kind="lib" path="/home/ilias/.m2/repository/tools/jackson/core/jackson-databind/3.1.7/jackson-databind-3.1.7.jar"/>
+	<classpathentry kind="lib" path="/home/ilias/.m2/repository/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar"/>
+	<classpathentry kind="lib" path="/home/ilias/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar"/>
+	<classpathentry kind="lib" path="/fr.tp.inf112.projects.robotsim/libs/canvas-viewer.jar" sourcepath="/fr.tp.inf112.projects.robotsim/libs/canvas-viewer.jar"/>
+	<classpathentry kind="lib" path="/fr.tp.inf112.projects.robotsim/libs/graph.jar"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>

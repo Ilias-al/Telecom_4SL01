@@ -85,6 +85,7 @@ public class FactoryPersistenceManagerServer implements Runnable{
                 }
                 else {
                 	System.out.println("ERROR :Unknow object"); // TODO
+                	System.out.println(objectRead);
                 }
                 
                 
@@ -100,6 +101,7 @@ public class FactoryPersistenceManagerServer implements Runnable{
 
 	public Canvas read(final String canvasId)
 	throws IOException {
+		System.out.println("Server : Read");
 		try (
 			final InputStream fileInputStream = new FileInputStream(canvasId);
 			final InputStream bufInputStream = new BufferedInputStream(fileInputStream);
@@ -115,6 +117,7 @@ public class FactoryPersistenceManagerServer implements Runnable{
 
 	public void persist(Canvas canvasModel)
 	throws IOException {
+		System.out.println("Server : Persist");
 		try (
 			final OutputStream fileOutStream = new FileOutputStream(canvasModel.getId());
 			final OutputStream bufOutStream = new BufferedOutputStream(fileOutStream);

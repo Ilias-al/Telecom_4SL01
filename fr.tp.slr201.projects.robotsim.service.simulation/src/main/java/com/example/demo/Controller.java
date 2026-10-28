@@ -12,49 +12,89 @@ import java.net.Socket;
 import java.net.SocketAddress;
 import java.util.ArrayList;
 
-import fr.tp.inf112.projects.robotsim.model.Factory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import fr.tp.inf112.projects.robotsim.model.Factory;
+import tools.jackson.databind.ObjectMapper;
+
+@RestController
+@RequestMapping("/simulation")
 public class Controller {
 	
-	private ArrayList<Factory> modelSimulatedList;
+	private ArrayList<Factory> factories;
 	private final int portNumber;
 	
-	public Controller(int portNumber) {
-		this.portNumber = portNumber;
-		modelSimulatedList = new ArrayList<Factory>(0);
+	private final String idPrefix = "./ServerFileSystem/"; // à supprimer
+	
+	private final ObjectMapper objectMapper;
+	
+	public Controller(@Qualifier("monMapperQuiAInteretAMarcher") ObjectMapper objectMapper) {
+		this.objectMapper = objectMapper;
+		System.out.println(objectMapper.getClass().getName());
+		this.portNumber = 8800;
+		
+		factories = new ArrayList<Factory>(0);
 		System.out.println("Controller built");
 	}
 	
-	// Returns a canvas currently simulated
-	public final Factory getFactoryModel(String factoryId) {
-		System.out.println("Call to getFactoryModel");
-		
-		for (Factory factory : modelSimulatedList) {
-			if (factory.getId().equals(factoryId)) {
-				System.out.println("Factory found");
+	private final Factory getFactoryFromId(String factoryId)
+	{
+		for (Factory factory : factories) {
+			System.out.println(factory.getId());
+			if (factory.getId().equals(idPrefix + factoryId)) {
+				System.out.println("ouiouioiuio");
 				return factory;
 			}
 		}
-		
-		System.out.println("Factory not found");
+		System.out.println("nonononno");
 		return null;
+	}
+	
+	// Returns a canvas currently simulated
+	@GetMapping("/{factoryId}")
+	public final String clientGet(@PathVariable String factoryId) {
+		System.out.println("SpringBoot: getFactory of " + factoryId);
+		Factory factory = getFactoryFromId(factoryId);
+		
+		if (factory != null) { return objectMapper.writeValueAsString(factory);}
+		// ask the persistence server
+		try {
+			addNewFactory(factoryId);
+			return objectMapper.writeValueAsString(getFactoryFromId(factoryId));
+		} catch (IOException e) {
+			System.out.println(e);
+		}
+		
+		return null;
+	}
+	
+	@PostMapping("/{factoryId}/startAnimation")
+	public void startAnimation(@PathVariable String factoryId) {
+		System.out.println("SpringBoot: startAnimation of " + factoryId);
+		getFactoryFromId(factoryId).startSimulation();
+	}
+	
+	@PostMapping("/{factoryId}/stopAnimation")
+	public void stopAnimation(@PathVariable String factoryId) {
+		System.out.println("SpringBoot: stopAnimation of " + factoryId);
+		getFactoryFromId(factoryId).stopSimulation();
 	}
 	
 	// Finds in the server the canvas, and starts the simulation
 	public Boolean startSimulationOf(String factoryId) {
 		System.out.println("Call to startSimulationOf");
 		
-		try {
-
-			Factory factory = read(factoryId);
-			factory.startSimulation();
-			modelSimulatedList.add(factory);
-			System.out.println("Simulation of a factory started");
-			
-		} catch(IOException e) {
-			System.out.println(e);
-			return false;
-		}
+		Factory factory = getFactoryFromId(factoryId);
+		if (factory == null) { return false;}
+		
+		factory.startSimulation();
+		
+		System.out.println("SpringBoot: Simulation of :" + factoryId + "started");
 		return true;
 	}	
 	
@@ -62,19 +102,27 @@ public class Controller {
 	public void stopSimulationOf(String factoryId) {
 		System.out.println("Call to stopSimulationOf");
 		
-		Factory factory = getFactoryModel(factoryId);
-		factory.stopSimulation();
-		modelSimulatedList.remove(factory);
+		Factory factory = getFactoryFromId(factoryId);
+		if (factory == null) { return;}
 		
-		System.out.println("Factory removed");
+		factory.stopSimulation();
+		
+		System.out.println("SpringBoot: Simulation of :" + factoryId + "stopped");
 	}
 	
 	
-	
+	private void addNewFactory(String factoryId) throws IOException {
+		Factory newFactory = read(factoryId);
+		
+		System.out.println(newFactory);
+		if (newFactory != null) {	
+			factories.add(newFactory);
+		}
+	}
 	
 	private Factory read(String factoryId) throws IOException {
-		System.out.println("SpringClient :read");
-		InetAddress netAddr = InetAddress.getByName("127.0.0.0");
+		System.out.println("SpringBoot :read :" + factoryId);
+		InetAddress netAddr = InetAddress.getByName("127.0.0.1");
 
         SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
 
@@ -84,12 +132,12 @@ public class Controller {
         OutputStream outputStream = socket.getOutputStream();
         final ObjectOutputStream objOutStream = new ObjectOutputStream(outputStream);
         
-        objOutStream.writeObject(factoryId); // send request to server
+        objOutStream.writeObject(idPrefix + factoryId); // send request to server
         
         objOutStream.flush();
         
         // read answer from server (must be factory object)
-        
+        System.out.println("SpringBoot : reading response from persistence server");
         try {
         	
 	        final InputStream inputStream = socket.getInputStream();
@@ -98,6 +146,7 @@ public class Controller {
         
 			Object objectRead = objectInputStream.readObject();
 			objectInputStream.close();
+			System.out.println("SpringBoot : reponse from persistence server read");
 			
 			return (Factory) objectRead;
 			
