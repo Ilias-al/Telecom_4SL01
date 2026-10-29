@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,16 +43,13 @@ public class Controller {
 		System.out.println("Controller built");
 	}
 	
-	private final Factory getFactoryFromId(String factoryId)
+	private Factory getFactoryFromId(String factoryId)
 	{
 		for (Factory factory : factories) {
-			System.out.println(factory.getId());
 			if (factory.getId().equals(idPrefix + factoryId)) {
-				System.out.println("ouiouioiuio");
 				return factory;
 			}
 		}
-		System.out.println("nonononno");
 		return null;
 	}
 	
@@ -73,18 +71,30 @@ public class Controller {
 		return null;
 	}
 	
-	@PostMapping("/{factoryId}/startAnimation")
-	public void startAnimation(@PathVariable String factoryId) {
+	@PostMapping("/{factoryId}")
+	public void postRequest(@PathVariable String factoryId,@RequestBody String action) {
+		if (action.equals("startAnimation")) {
+			startAnimation(factoryId);
+		}
+		else if (action.equals("startAnimation")) {
+			stopAnimation(factoryId);
+		}
+		else {
+			System.out.println("SpringBoot: Error unknow action : " + action);
+		}
+	}
+	
+	private void startAnimation(String factoryId) {
 		System.out.println("SpringBoot: startAnimation of " + factoryId);
 		getFactoryFromId(factoryId).startSimulation();
 	}
 	
-	@PostMapping("/{factoryId}/stopAnimation")
-	public void stopAnimation(@PathVariable String factoryId) {
+	public void stopAnimation(String factoryId) {
 		System.out.println("SpringBoot: stopAnimation of " + factoryId);
 		getFactoryFromId(factoryId).stopSimulation();
 	}
 	
+	/*
 	// Finds in the server the canvas, and starts the simulation
 	public Boolean startSimulationOf(String factoryId) {
 		System.out.println("Call to startSimulationOf");
@@ -109,12 +119,12 @@ public class Controller {
 		
 		System.out.println("SpringBoot: Simulation of :" + factoryId + "stopped");
 	}
+	*/
 	
 	
 	private void addNewFactory(String factoryId) throws IOException {
 		Factory newFactory = read(factoryId);
 		
-		System.out.println(newFactory);
 		if (newFactory != null) {	
 			factories.add(newFactory);
 		}
@@ -137,7 +147,6 @@ public class Controller {
         objOutStream.flush();
         
         // read answer from server (must be factory object)
-        System.out.println("SpringBoot : reading response from persistence server");
         try {
         	
 	        final InputStream inputStream = socket.getInputStream();
@@ -146,7 +155,6 @@ public class Controller {
         
 			Object objectRead = objectInputStream.readObject();
 			objectInputStream.close();
-			System.out.println("SpringBoot : reponse from persistence server read");
 			
 			return (Factory) objectRead;
 			
