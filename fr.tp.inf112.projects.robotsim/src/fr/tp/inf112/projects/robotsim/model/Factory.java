@@ -31,7 +31,8 @@ public class Factory extends Component implements Canvas, Observable {
 	@JsonIgnore
 	private transient List<Observer> observers;
 
-	@JsonIgnore
+	//@JsonIgnore
+	@JsonProperty("simulationStarted")
 	private transient boolean simulationStarted;
 	
 	@JsonProperty("pathResolution")

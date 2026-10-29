@@ -34,7 +34,7 @@ public class Controller {
 	
 	private final ObjectMapper objectMapper;
 	
-	public Controller(@Qualifier("monMapperQuiAInteretAMarcher") ObjectMapper objectMapper) {
+	public Controller(@Qualifier("MonMapperQuiMarchePas") ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;
 		System.out.println(objectMapper.getClass().getName());
 		this.portNumber = 8800;
@@ -76,7 +76,7 @@ public class Controller {
 		if (action.equals("startAnimation")) {
 			startAnimation(factoryId);
 		}
-		else if (action.equals("startAnimation")) {
+		else if (action.equals("stopAnimation")) {
 			stopAnimation(factoryId);
 		}
 		else {

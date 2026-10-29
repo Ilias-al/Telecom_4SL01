@@ -75,6 +75,7 @@ public class RemoteSimulatorController extends SimulatorController{
 
 		final Factory remoteFactoryModel = requestFactory();
 		setCanvas(remoteFactoryModel);
+		System.out.println(remoteFactoryModel.isSimulationStarted());
 	}
 	
 	public void updateViewerInfinity() throws InterruptedException, IOException {
