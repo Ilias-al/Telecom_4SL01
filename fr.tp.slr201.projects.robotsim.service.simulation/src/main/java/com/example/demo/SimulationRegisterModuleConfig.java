@@ -16,6 +16,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import tools.jackson.databind.jsontype.PolymorphicTypeValidator;
 
+
 @Configuration
 public class SimulationRegisterModuleConfig {
 	@Bean("MonMapperQuiMarchePas")

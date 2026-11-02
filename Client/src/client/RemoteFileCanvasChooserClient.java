@@ -6,6 +6,7 @@ import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
 
 import javax.swing.JOptionPane;
 
@@ -21,7 +22,7 @@ public class RemoteFileCanvasChooserClient extends FileCanvasChooser{
 	public RemoteFileCanvasChooserClient(ObjectMapper objectMapper,String fileExtension, String documentTypeLabel) throws URISyntaxException {
 		super(null, fileExtension, documentTypeLabel);
 		this.objectMapper = objectMapper;
-		uri = new URI("http", null, "localhost", 8080, "/canvasChooser/testSpring.factory",null, null);
+		uri = new URI("http", null, "localhost", 8080, "/canvasChooser",null, null);
 		httpClient = HttpClient.newHttpClient();
 	}
 	
@@ -43,18 +44,15 @@ public class RemoteFileCanvasChooserClient extends FileCanvasChooser{
 		
         // read answer from server
         
-		String pathDirectory;
-        String[] subFiles;
+        ArrayList<String> responseStrings = objectMapper.readValue(response.body(), ArrayList.class);
         
-        pathDirectory = objectMapper.readValue(response.body(), String.class);
-        subFiles = objectMapper.readValue(response.body(), String[].class);
-			
-	
+        String pathDirectory = responseStrings.remove(0);
+		String[] subFiles = responseStrings.toArray(String[]::new);
+		
 		if (open) {
-		    System.out.print("Before Open : ");
-		    System.out.println(pathDirectory);
 			String fileName = (String) JOptionPane.showInputDialog(null,"Select Save File",null,0,null, subFiles,null);
-
+			
+			System.out.println("Openning : " + pathDirectory + fileName);
 			return pathDirectory + fileName;
 		}
 		else {

@@ -20,11 +20,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import fr.tp.inf112.projects.canvas.model.Canvas;
 import fr.tp.inf112.projects.robotsim.model.Factory;
 import tools.jackson.databind.ObjectMapper;
 
 @RestController
-@RequestMapping("/simulation")
+@RequestMapping("")
 public class Controller {
 	
 	private ArrayList<Factory> factories;
@@ -54,8 +55,8 @@ public class Controller {
 	}
 	
 	// Returns a canvas currently simulated
-	@GetMapping("/{factoryId}")
-	public final String clientGet(@PathVariable String factoryId) {
+	@GetMapping("/simulation/{factoryId}")
+	public final String clientGetSimulation(@PathVariable String factoryId) {
 		System.out.println("SpringBoot: getFactory of " + factoryId);
 		Factory factory = getFactoryFromId(factoryId);
 		
@@ -70,8 +71,15 @@ public class Controller {
 		
 		return null;
 	}
+
 	
-	@PostMapping("/{factoryId}")
+	
+	
+	
+	
+	
+	
+	@PostMapping("/simulation/{factoryId}")
 	public void postRequest(@PathVariable String factoryId,@RequestBody String action) {
 		if (action.equals("startAnimation")) {
 			startAnimation(factoryId);
@@ -155,14 +163,96 @@ public class Controller {
         
 			Object objectRead = objectInputStream.readObject();
 			objectInputStream.close();
+			socket.close();
 			
 			return (Factory) objectRead;
 			
 		} catch (IOException | ClassNotFoundException e) {
 			System.out.println(e);
 			return null;
+		} 
+	}
+	
+	@GetMapping("/persistenceManager/{factoryId}")
+	public final String clientGetPersistenceManager(@PathVariable String factoryId)
+	throws IOException {
+		System.out.println("SpringBoot :clientGetPersistenceManager");
+		InetAddress netAddr = InetAddress.getByName("127.0.0.1");
+        SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
+
+        Socket socket = new Socket();
+        socket.connect(sockAddr);
+
+        OutputStream outputStream = socket.getOutputStream();
+        final ObjectOutputStream objOutStream = new ObjectOutputStream(outputStream);
+        
+        objOutStream.writeObject(idPrefix + factoryId); // send request to server
+        
+        objOutStream.flush();
+        
+        System.out.println("SpringBoot : commandSent");
+        
+        // read answer from server (must be factory object)
+        
+        try {
+        	
+	        final InputStream inputStream = socket.getInputStream();
+	        final InputStream bufInputStream = new BufferedInputStream(inputStream);
+	        final ObjectInputStream objectInputStream = new ObjectInputStream(bufInputStream);
+        
+			Object objectRead = objectInputStream.readObject();
+			objectInputStream.close();
+			
+			return objectMapper.writeValueAsString(objectRead);
+			
+		} catch (IOException | ClassNotFoundException e) {
+			System.out.println(e);
+			return null;
 		}
-       
+	}
+	
+	@GetMapping("/canvasChooser")
+	public final String clientGetCanvasChooser() throws IOException {
+		// ask server's files
+		InetAddress netAddr = InetAddress.getByName("127.0.0.1");
+        SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
+
+        Socket socket = new Socket();
+        socket.connect(sockAddr);
+
+        OutputStream outputStream = socket.getOutputStream();
+        final ObjectOutputStream objOutStream = new ObjectOutputStream(outputStream);
+        
+        String request = "requestFiles";
+        
+        objOutStream.writeObject(request); // send request to server
+        
+        objOutStream.flush();
+        
+        // read answer from server
+        try {
+        	
+	        final InputStream inputStream = socket.getInputStream();
+	        final InputStream bufInputStream = new BufferedInputStream(inputStream);
+	        final ObjectInputStream objectInputStream = new ObjectInputStream(bufInputStream);
+        
+	        String pathDirectory = (String) objectInputStream.readObject();
+	        String[] subFiles = (String[]) objectInputStream.readObject();
+	        
+			
+			objectInputStream.close();
+			socket.close();
+			ArrayList<String> result = new ArrayList<String>();
+			result.add(pathDirectory);
+			for (String s : subFiles) {
+				result.add(s);
+			}
+			return objectMapper.writeValueAsString(result);
+			
+		} catch (IOException | ClassNotFoundException e) {
+			System.out.println(e);
+			return null;
+		}
 	}
 	
 }
