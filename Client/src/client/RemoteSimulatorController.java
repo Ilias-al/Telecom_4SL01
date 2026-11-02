@@ -10,6 +10,7 @@ import java.util.List;
 
 import fr.tp.inf112.projects.canvas.controller.Observer;
 import fr.tp.inf112.projects.canvas.model.Canvas;
+import fr.tp.inf112.projects.canvas.model.CanvasPersistenceManager;
 import fr.tp.inf112.projects.canvas.view.CanvasViewer;
 import fr.tp.inf112.projects.graph.impl.BasicVertex;
 import fr.tp.inf112.projects.robotsim.app.SimulatorController;
@@ -22,21 +23,26 @@ import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import tools.jackson.databind.jsontype.PolymorphicTypeValidator;
 import tools.jackson.databind.ObjectMapper;
 
+
 // Controller ~ Client
 public class RemoteSimulatorController extends SimulatorController{
 
-	private HttpClient httpClient;
-	
 	private final URI uri;
+	private final HttpClient httpClient;
+	private final ObjectMapper objectMapper;
+	
 	
 	private List<Observer> observers;
 	
-	public RemoteSimulatorController() throws URISyntaxException
+	public RemoteSimulatorController(ObjectMapper objectMapper, CanvasPersistenceManager persistenceManager) throws URISyntaxException
 	{
-		super(null);
+		super(persistenceManager);
+		this.objectMapper = objectMapper;
+		
 		observers = new ArrayList<Observer>(0);
 		httpClient = HttpClient.newHttpClient();
-		uri = new URI("http", null, "localhost", 8080, "/simulation/testSpring.factory",null, null);	
+		uri = new URI("http", null, "localhost", 8080, "/simulation/testSpring.factory",null, null);
+		
 	
 	}
 	
@@ -49,25 +55,10 @@ public class RemoteSimulatorController extends SimulatorController{
 		HttpRequest request =  HttpRequest.newBuilder().uri(uri).GET().build();
 		HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 		
-		System.out.println("Client : sendRequest");
-		
-		PolymorphicTypeValidator typeValidator = BasicPolymorphicTypeValidator.builder()
-				.allowIfSubType(PositionedShape.class.getPackageName())
-				.allowIfSubType(Component.class.getPackageName())
-				.allowIfSubType(BasicVertex.class.getPackageName())
-				.allowIfSubType(ArrayList.class.getName())
-				.allowIfSubType(LinkedHashSet.class.getName())
-				.build();
-		
-		ObjectMapper objectMapper = JsonMapper.builder()
-			    .activateDefaultTyping(typeValidator, DefaultTyping.NON_FINAL)
-			    .build();	
+		System.out.println("Client : requestFactory");
 		
 		//System.out.println(response.body());
 		return objectMapper.readValue(response.body(), Factory.class);
-		
-		//System.out.println(factory.toString());
-		
 		
 	}
 	
@@ -112,6 +103,14 @@ public class RemoteSimulatorController extends SimulatorController{
 		}
 		((Factory)getCanvas()).notifyObservers();
 	}
+	
+	@Override
+	public CanvasPersistenceManager getPersistenceManager() {
+		System.out.println("Client : getPersistenceManager");
+		return super.getPersistenceManager();
+	}
+	
+	
 	
 	private void postString(String s) throws IOException, InterruptedException {
 		System.out.println("Sending " + s);
