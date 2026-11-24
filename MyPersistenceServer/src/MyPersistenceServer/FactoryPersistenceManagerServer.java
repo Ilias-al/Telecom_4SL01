@@ -21,9 +21,11 @@ import fr.tp.inf112.projects.canvas.model.Canvas;
 public class FactoryPersistenceManagerServer implements Runnable{
 	
 	private ServerSocket serverSocket;
+	private final String directory;
 
     public FactoryPersistenceManagerServer(int portNumber)
     {
+    	directory = "./ServerFileSystem/";
         try
         {
             serverSocket = new ServerSocket(portNumber);
@@ -62,8 +64,8 @@ public class FactoryPersistenceManagerServer implements Runnable{
                     
                 	if (inputMessage.equals("requestFiles")) // send server's files
                 	{
-                		File pathDirectory = Paths.get("./ServerFileSystem/").toFile();
-                		objectOutputStream.writeObject("./ServerFileSystem/"); // File Path (String)
+                		File pathDirectory = Paths.get(directory).toFile();
+                		//objectOutputStream.writeObject("./ServerFileSystem/"); // File Path (String)
                 		objectOutputStream.writeObject(pathDirectory.list()); // sub Files (String List)
                 		
                 		
@@ -103,7 +105,7 @@ public class FactoryPersistenceManagerServer implements Runnable{
 	throws IOException {
 		System.out.println("Server : Read");
 		try (
-			final InputStream fileInputStream = new FileInputStream(canvasId);
+			final InputStream fileInputStream = new FileInputStream(directory + canvasId);
 			final InputStream bufInputStream = new BufferedInputStream(fileInputStream);
 			final ObjectInputStream objectInputStrteam = new ObjectInputStream(bufInputStream);
 		) {
@@ -119,7 +121,7 @@ public class FactoryPersistenceManagerServer implements Runnable{
 	throws IOException {
 		System.out.println("Server : Persist");
 		try (
-			final OutputStream fileOutStream = new FileOutputStream(canvasModel.getId());
+			final OutputStream fileOutStream = new FileOutputStream(directory + canvasModel.getId());
 			final OutputStream bufOutStream = new BufferedOutputStream(fileOutStream);
 			final ObjectOutputStream objOutStream = new ObjectOutputStream(bufOutStream);
 		) {	

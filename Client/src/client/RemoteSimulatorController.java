@@ -27,10 +27,9 @@ import tools.jackson.databind.ObjectMapper;
 // Controller ~ Client
 public class RemoteSimulatorController extends SimulatorController{
 
-	private final URI uri;
+	private URI currentUri;
 	private final HttpClient httpClient;
 	private final ObjectMapper objectMapper;
-	
 	
 	private List<Observer> observers;
 	
@@ -41,7 +40,7 @@ public class RemoteSimulatorController extends SimulatorController{
 		
 		observers = new ArrayList<Observer>(0);
 		httpClient = HttpClient.newHttpClient();
-		uri = new URI("http", null, "localhost", 8080, "/simulation/testSpring.factory",null, null);
+		currentUri = null;
 		
 	
 	}
@@ -50,30 +49,14 @@ public class RemoteSimulatorController extends SimulatorController{
 		observers.add(observer);
 	}
 	
-	public Factory requestFactory() throws IOException, InterruptedException
-	{
-		HttpRequest request =  HttpRequest.newBuilder().uri(uri).GET().build();
-		HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-		
-		System.out.println("Client : requestFactory");
-		
-		//System.out.println(response.body());
-		return objectMapper.readValue(response.body(), Factory.class);
-		
-	}
 	
 	public void updateViewer() throws InterruptedException, IOException {
 
-		final Factory remoteFactoryModel = requestFactory();
+		if (getCanvas() == null) { return;}
+		//final Factory remoteFactoryModel = requestFactory();
+		final Factory remoteFactoryModel = (Factory)getPersistenceManager().read(getCanvas().getId());
 		setCanvas(remoteFactoryModel);
 		System.out.println(remoteFactoryModel.isSimulationStarted());
-	}
-	
-	public void updateViewerInfinity() throws InterruptedException, IOException {
-		do {
-			updateViewer();
-			Thread.sleep(1000);
-		} while(true || ((Factory)getCanvas()).isSimulationStarted());
 	}
 	
 	@Override
@@ -96,7 +79,16 @@ public class RemoteSimulatorController extends SimulatorController{
 	
 	@Override
 	public void setCanvas(final Canvas canvasModel) {
+		
 		super.setCanvas(canvasModel);
+		
+		if (canvasModel == null) { return;}
+		try {
+			currentUri = new URI("http", null, "localhost", 8080, "/simulation/" + canvasModel.getId(),null, null);
+			System.out.println("Set id to " + canvasModel.getId());
+		} catch (URISyntaxException e) {
+			System.out.println(e);
+		}
 		//final List<Observer> observers = ((Factory)getCanvas()).getObservers();
 		for (final Observer observer : observers) {
 			((Factory)getCanvas()).addObserver(observer);
@@ -106,15 +98,15 @@ public class RemoteSimulatorController extends SimulatorController{
 	
 	@Override
 	public CanvasPersistenceManager getPersistenceManager() {
-		System.out.println("Client : getPersistenceManager");
 		return super.getPersistenceManager();
 	}
 	
 	
 	
 	private void postString(String s) throws IOException, InterruptedException {
+		if (currentUri == null) { System.out.println("Error, post factory without id");return ;}
 		System.out.println("Sending " + s);
-		HttpRequest request =  HttpRequest.newBuilder().uri(uri)
+		HttpRequest request =  HttpRequest.newBuilder().uri(currentUri)
 				.POST(HttpRequest.BodyPublishers.ofString(s)).build();
 		httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 	}

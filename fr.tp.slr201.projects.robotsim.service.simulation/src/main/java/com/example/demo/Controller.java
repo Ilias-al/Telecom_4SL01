@@ -10,6 +10,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -30,15 +31,21 @@ public class Controller {
 	
 	private ArrayList<Factory> factories;
 	private final int portNumber;
-	
-	private final String idPrefix = "./ServerFileSystem/"; // à supprimer
-	
+
+	private InetAddress netAddr;
 	private final ObjectMapper objectMapper;
 	
 	public Controller(@Qualifier("MonMapperQuiMarchePas") ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;
 		System.out.println(objectMapper.getClass().getName());
 		this.portNumber = 8800;
+		
+		
+		try {
+			netAddr = InetAddress.getByName("127.0.0.1");
+		} catch (UnknownHostException e) {
+			System.out.println(e);
+		}
 		
 		factories = new ArrayList<Factory>(0);
 		System.out.println("Controller built");
@@ -47,7 +54,7 @@ public class Controller {
 	private Factory getFactoryFromId(String factoryId)
 	{
 		for (Factory factory : factories) {
-			if (factory.getId().equals(idPrefix + factoryId)) {
+			if (factory.getId().equals(factoryId)) {
 				return factory;
 			}
 		}
@@ -55,7 +62,8 @@ public class Controller {
 	}
 	
 	// Returns a canvas currently simulated
-	@GetMapping("/simulation/{factoryId}")
+	//@GetMapping("/simulation/{factoryId}")
+	@GetMapping("/persistenceManager/{factoryId}")
 	public final String clientGetSimulation(@PathVariable String factoryId) {
 		System.out.println("SpringBoot: getFactory of " + factoryId);
 		Factory factory = getFactoryFromId(factoryId);
@@ -92,6 +100,16 @@ public class Controller {
 		}
 	}
 	
+	@PostMapping("/persistenceManager/{factoryId}")
+	public void persistenceManagerPostRequest(@PathVariable String factoryId,@RequestBody String action) {
+		if (action.equals("persist")) {
+			persist(factoryId);
+		}
+		else {
+			System.out.println("SpringBoot: Error unknow action : " + action);
+		}
+	}
+	
 	private void startAnimation(String factoryId) {
 		System.out.println("SpringBoot: startAnimation of " + factoryId);
 		getFactoryFromId(factoryId).startSimulation();
@@ -100,6 +118,35 @@ public class Controller {
 	public void stopAnimation(String factoryId) {
 		System.out.println("SpringBoot: stopAnimation of " + factoryId);
 		getFactoryFromId(factoryId).stopSimulation();
+	}
+	
+	public void persist(String factoryId) {
+		System.out.println("SpringBoot :Persist of " + factoryId);
+		
+		SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
+		
+		try (Socket socket = new Socket();)
+		{
+			socket.connect(sockAddr);
+			OutputStream outputStream = socket.getOutputStream();
+	        final ObjectOutputStream objOutStream = new ObjectOutputStream(outputStream);
+	        
+	        Factory persistedFactory = getFactoryFromId(factoryId);
+	        if (persistedFactory == null) {
+	        	System.out.println("SpringBoot : Cannot persist an unknow factory");
+	        }
+	        else {
+	        	objOutStream.writeObject((Object)persistedFactory);
+	        }
+	        
+	        objOutStream.flush();
+		}
+		catch (IOException e)
+		{
+			System.out.println(e);
+		}
+
+        
 	}
 	
 	/*
@@ -139,8 +186,7 @@ public class Controller {
 	}
 	
 	private Factory read(String factoryId) throws IOException {
-		System.out.println("SpringBoot :read :" + factoryId);
-		InetAddress netAddr = InetAddress.getByName("127.0.0.1");
+		System.out.println("SpringBoot:read :" + factoryId);
 
         SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
 
@@ -150,7 +196,7 @@ public class Controller {
         OutputStream outputStream = socket.getOutputStream();
         final ObjectOutputStream objOutStream = new ObjectOutputStream(outputStream);
         
-        objOutStream.writeObject(idPrefix + factoryId); // send request to server
+        objOutStream.writeObject(factoryId); // send request to server
         
         objOutStream.flush();
         
@@ -172,12 +218,11 @@ public class Controller {
 			return null;
 		} 
 	}
-	
+	/*
 	@GetMapping("/persistenceManager/{factoryId}")
 	public final String clientGetPersistenceManager(@PathVariable String factoryId)
 	throws IOException {
 		System.out.println("SpringBoot :clientGetPersistenceManager");
-		InetAddress netAddr = InetAddress.getByName("127.0.0.1");
         SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
 
         Socket socket = new Socket();
@@ -186,7 +231,7 @@ public class Controller {
         OutputStream outputStream = socket.getOutputStream();
         final ObjectOutputStream objOutStream = new ObjectOutputStream(outputStream);
         
-        objOutStream.writeObject(idPrefix + factoryId); // send request to server
+        objOutStream.writeObject(factoryId); // send request to server
         
         objOutStream.flush();
         
@@ -210,11 +255,11 @@ public class Controller {
 			return null;
 		}
 	}
+	*/
 	
 	@GetMapping("/canvasChooser")
 	public final String clientGetCanvasChooser() throws IOException {
 		// ask server's files
-		InetAddress netAddr = InetAddress.getByName("127.0.0.1");
         SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
 
         Socket socket = new Socket();
@@ -236,14 +281,12 @@ public class Controller {
 	        final InputStream bufInputStream = new BufferedInputStream(inputStream);
 	        final ObjectInputStream objectInputStream = new ObjectInputStream(bufInputStream);
         
-	        String pathDirectory = (String) objectInputStream.readObject();
 	        String[] subFiles = (String[]) objectInputStream.readObject();
 	        
 			
 			objectInputStream.close();
 			socket.close();
 			ArrayList<String> result = new ArrayList<String>();
-			result.add(pathDirectory);
 			for (String s : subFiles) {
 				result.add(s);
 			}

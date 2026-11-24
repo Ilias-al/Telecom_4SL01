@@ -50,7 +50,6 @@ public class RemoteFileCanvasChooser extends FileCanvasChooser{
         
         objOutStream.flush();
         
-        String pathDirectory;
         String[] subFiles;
         // read answer from server
         try {
@@ -58,10 +57,8 @@ public class RemoteFileCanvasChooser extends FileCanvasChooser{
 	        final InputStream inputStream = socket.getInputStream();
 	        final InputStream bufInputStream = new BufferedInputStream(inputStream);
 	        final ObjectInputStream objectInputStream = new ObjectInputStream(bufInputStream);
-        
-	        pathDirectory = (String) objectInputStream.readObject();
 	        subFiles = (String[]) objectInputStream.readObject();
-			objectInputStream.close();
+	        objectInputStream.close();
 			
 		} catch (IOException | ClassNotFoundException e) {
 			System.out.println(e);
@@ -70,15 +67,14 @@ public class RemoteFileCanvasChooser extends FileCanvasChooser{
 	
 		if (open) {
 		    System.out.print("Before Open : ");
-		    System.out.println(pathDirectory);
 			String fileName = (String) JOptionPane.showInputDialog(null,"Select Save File",null,0,null, subFiles,null);
 
-			return pathDirectory + fileName;
+			return fileName;
 		}
 		else {
 			String fileName = (String) JOptionPane.showInputDialog("Type Save File Name (.factory automaticly added)");
 			
-			return pathDirectory + fileName + ".factory";
+			return fileName + ".factory";
 		}
 	    
 	}

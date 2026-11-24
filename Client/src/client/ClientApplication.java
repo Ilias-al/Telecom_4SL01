@@ -34,15 +34,20 @@ public class ClientApplication {
 				    .build();	
 			
 			
-			
 			final RemoteFileCanvasChooserClient canvasChooser = new RemoteFileCanvasChooserClient(objectMapper,"factory", "Puck Factory");
 			final RemotePersistenceManagerClient persistenceManager = new RemotePersistenceManagerClient(objectMapper, canvasChooser);
 			final RemoteSimulatorController client = new RemoteSimulatorController(objectMapper,persistenceManager);
+
+			//client.updateViewer();
 			
-			client.updateViewer();
 			final CanvasViewer factoryViewer = new CanvasViewer(client);
 			client.addViewer(factoryViewer);
-			client.updateViewerInfinity();
+			
+			while (true) {
+				client.updateViewer();
+				Thread.sleep(1000);
+			}
+			
 			
 			
 			

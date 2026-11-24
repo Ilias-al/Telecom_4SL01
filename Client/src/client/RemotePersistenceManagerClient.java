@@ -10,25 +10,33 @@ import java.net.http.HttpResponse;
 import fr.tp.inf112.projects.canvas.model.Canvas;
 import fr.tp.inf112.projects.canvas.model.CanvasChooser;
 import fr.tp.inf112.projects.canvas.model.impl.AbstractCanvasPersistenceManager;
+import fr.tp.inf112.projects.robotsim.model.Factory;
 import tools.jackson.databind.ObjectMapper;
 
 public class RemotePersistenceManagerClient extends AbstractCanvasPersistenceManager {
 	
-	private final URI uri;
 	private final HttpClient httpClient;
 	private final ObjectMapper objectMapper;
+	
+	private URI currentUri;
 	
 	public RemotePersistenceManagerClient(ObjectMapper objectMapper,final CanvasChooser canvasChooser) throws URISyntaxException {
 		super(canvasChooser);
 		this.objectMapper = objectMapper;
-		uri = new URI("http", null, "localhost", 8080, "/persistenceManager/testSpring.factory",null, null);
 		httpClient = HttpClient.newHttpClient();
 	}
 
 	@Override
 	public Canvas read(String canvasId) throws IOException {
 		
-		HttpRequest request =  HttpRequest.newBuilder().uri(uri).GET().build();
+		String link = "/persistenceManager/" + canvasId;
+		
+		try {
+			currentUri = new URI("http", null, "localhost", 8080, link,null, null);
+		} catch (URISyntaxException e) {
+			System.out.println(e);
+		}
+		HttpRequest request =  HttpRequest.newBuilder().uri(currentUri).GET().build();
 		HttpResponse<String> response = null;
 		try {
 			response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
@@ -38,7 +46,6 @@ public class RemotePersistenceManagerClient extends AbstractCanvasPersistenceMan
 		}
 		
 		System.out.println("RemotePersistenceManagerClient : read");
-		
         
         // read answer from server (must be factory object)
 		return (Canvas) objectMapper.readValue(response.body(), Canvas.class);
@@ -50,9 +57,12 @@ public class RemotePersistenceManagerClient extends AbstractCanvasPersistenceMan
 	public void persist(Canvas canvasModel) throws IOException {
 		
 		try {
+			if (currentUri == null) {
+				System.out.println("RemotePersistenceManagerClient : No canvas selected");
+				return;
+			}
 			postString("persist");
 		} catch (IOException | InterruptedException e) {
-			// TODO Auto-generated catch block
 			System.out.println(e);
 		}
         
@@ -68,7 +78,7 @@ public class RemotePersistenceManagerClient extends AbstractCanvasPersistenceMan
 	
 	private void postString(String s) throws IOException, InterruptedException {
 		System.out.println("Sending " + s);
-		HttpRequest request =  HttpRequest.newBuilder().uri(uri)
+		HttpRequest request =  HttpRequest.newBuilder().uri(currentUri)
 				.POST(HttpRequest.BodyPublishers.ofString(s)).build();
 		httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 	}

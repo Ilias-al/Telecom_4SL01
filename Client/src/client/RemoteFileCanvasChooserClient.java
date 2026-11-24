@@ -43,22 +43,22 @@ public class RemoteFileCanvasChooserClient extends FileCanvasChooser{
 		System.out.println("RemoteFileCanvasChooserClient : sendRequest");
 		
         // read answer from server
+		
         
         ArrayList<String> responseStrings = objectMapper.readValue(response.body(), ArrayList.class);
         
-        String pathDirectory = responseStrings.remove(0);
 		String[] subFiles = responseStrings.toArray(String[]::new);
 		
 		if (open) {
 			String fileName = (String) JOptionPane.showInputDialog(null,"Select Save File",null,0,null, subFiles,null);
 			
-			System.out.println("Openning : " + pathDirectory + fileName);
-			return pathDirectory + fileName;
+			System.out.println("Openning : " + fileName);
+			return fileName;
 		}
 		else {
 			String fileName = (String) JOptionPane.showInputDialog("Type Save File Name (.factory automaticly added)");
-			
-			return pathDirectory + fileName + ".factory";
+			System.out.println("Saving : " + fileName);
+			return fileName + ".factory";
 		}
 	    
 	}
