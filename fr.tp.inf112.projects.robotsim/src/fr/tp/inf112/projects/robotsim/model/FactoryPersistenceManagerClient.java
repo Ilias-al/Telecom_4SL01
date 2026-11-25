@@ -10,26 +10,30 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketAddress;
+import java.util.logging.Logger;
 
 import fr.tp.inf112.projects.canvas.model.Canvas;
 import fr.tp.inf112.projects.canvas.model.CanvasChooser;
 import fr.tp.inf112.projects.canvas.model.impl.AbstractCanvasPersistenceManager;
+import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 
 public class FactoryPersistenceManagerClient extends AbstractCanvasPersistenceManager {
 	
 	private final int portNumber;
+	
+	public static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
 	
 	public FactoryPersistenceManagerClient(final CanvasChooser canvasChooser,int portNumber) {
 		super(canvasChooser);
 		
 		this.portNumber = portNumber;
 		
-		System.out.println("Client : ready");
+		LOGGER.info("Client : ready");
 	}
 
 	@Override
 	public Canvas read(String canvasId) throws IOException {
-		System.out.println("Client :read");
+		LOGGER.info("Client :read");
 		InetAddress netAddr = InetAddress.getByName("127.0.0.0");
 
         SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
@@ -44,7 +48,7 @@ public class FactoryPersistenceManagerClient extends AbstractCanvasPersistenceMa
         
         objOutStream.flush();
         
-        System.out.println("Client : commandSent");
+        LOGGER.info("Client : commandSent");
         
         // read answer from server (must be factory object)
         
@@ -60,7 +64,7 @@ public class FactoryPersistenceManagerClient extends AbstractCanvasPersistenceMa
 			return (Canvas) objectRead;
 			
 		} catch (IOException | ClassNotFoundException e) {
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 			return null;
 		}
        
@@ -68,7 +72,7 @@ public class FactoryPersistenceManagerClient extends AbstractCanvasPersistenceMa
 
 	@Override
 	public void persist(Canvas canvasModel) throws IOException {
-		System.out.println("Client :Persist");
+		LOGGER.info("Client :Persist");
 		InetAddress netAddr = InetAddress.getByName("127.0.0.0");
 
         SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
@@ -84,13 +88,13 @@ public class FactoryPersistenceManagerClient extends AbstractCanvasPersistenceMa
         objOutStream.flush();
         socket.close();
         
-        System.out.println("Client : commandSent");
+        LOGGER.info("Client : commandSent");
 		
 	}
 
 	@Override
 	public boolean delete(Canvas canvasModel) throws IOException {
-		System.out.println("Unused");
+		LOGGER.warning("Unused");
 		return false;
 	}
 

@@ -12,6 +12,7 @@ import java.net.Socket;
 import java.net.SocketAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.logging.Logger;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.tp.inf112.projects.canvas.model.Canvas;
+import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 import fr.tp.inf112.projects.robotsim.model.Factory;
 import tools.jackson.databind.ObjectMapper;
 
@@ -35,20 +37,22 @@ public class Controller {
 	private InetAddress netAddr;
 	private final ObjectMapper objectMapper;
 	
+	public static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
+	
 	public Controller(@Qualifier("MonMapperQuiMarchePas") ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;
-		System.out.println(objectMapper.getClass().getName());
+		LOGGER.config(objectMapper.getClass().getName());
 		this.portNumber = 8800;
 		
 		
 		try {
 			netAddr = InetAddress.getByName("127.0.0.1");
 		} catch (UnknownHostException e) {
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 		}
 		
 		factories = new ArrayList<Factory>(0);
-		System.out.println("Controller built");
+		LOGGER.config("Controller built");
 	}
 	
 	private Factory getFactoryFromId(String factoryId)
@@ -65,7 +69,7 @@ public class Controller {
 	//@GetMapping("/simulation/{factoryId}")
 	@GetMapping("/persistenceManager/{factoryId}")
 	public final String clientGetSimulation(@PathVariable String factoryId) {
-		System.out.println("SpringBoot: getFactory of " + factoryId);
+		LOGGER.info("SpringBoot: getFactory of " + factoryId);
 		Factory factory = getFactoryFromId(factoryId);
 		
 		if (factory != null) { return objectMapper.writeValueAsString(factory);}
@@ -74,7 +78,7 @@ public class Controller {
 			addNewFactory(factoryId);
 			return objectMapper.writeValueAsString(getFactoryFromId(factoryId));
 		} catch (IOException e) {
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 		}
 		
 		return null;
@@ -96,7 +100,7 @@ public class Controller {
 			stopAnimation(factoryId);
 		}
 		else {
-			System.out.println("SpringBoot: Error unknow action : " + action);
+			LOGGER.warning("SpringBoot: unknow action : " + action);
 		}
 	}
 	
@@ -106,22 +110,22 @@ public class Controller {
 			persist(factoryId);
 		}
 		else {
-			System.out.println("SpringBoot: Error unknow action : " + action);
+			LOGGER.warning("SpringBoot: unknow action : " + action);
 		}
 	}
 	
 	private void startAnimation(String factoryId) {
-		System.out.println("SpringBoot: startAnimation of " + factoryId);
+		LOGGER.info("SpringBoot: startAnimation of " + factoryId);
 		getFactoryFromId(factoryId).startSimulation();
 	}
 	
 	public void stopAnimation(String factoryId) {
-		System.out.println("SpringBoot: stopAnimation of " + factoryId);
+		LOGGER.info("SpringBoot: stopAnimation of " + factoryId);
 		getFactoryFromId(factoryId).stopSimulation();
 	}
 	
 	public void persist(String factoryId) {
-		System.out.println("SpringBoot :Persist of " + factoryId);
+		LOGGER.info("SpringBoot :Persist of " + factoryId);
 		
 		SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
 		
@@ -133,7 +137,7 @@ public class Controller {
 	        
 	        Factory persistedFactory = getFactoryFromId(factoryId);
 	        if (persistedFactory == null) {
-	        	System.out.println("SpringBoot : Cannot persist an unknow factory");
+	        	LOGGER.warning("SpringBoot : Cannot persist an unknow factory");
 	        }
 	        else {
 	        	objOutStream.writeObject((Object)persistedFactory);
@@ -143,38 +147,11 @@ public class Controller {
 		}
 		catch (IOException e)
 		{
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 		}
 
         
 	}
-	
-	/*
-	// Finds in the server the canvas, and starts the simulation
-	public Boolean startSimulationOf(String factoryId) {
-		System.out.println("Call to startSimulationOf");
-		
-		Factory factory = getFactoryFromId(factoryId);
-		if (factory == null) { return false;}
-		
-		factory.startSimulation();
-		
-		System.out.println("SpringBoot: Simulation of :" + factoryId + "started");
-		return true;
-	}	
-	
-	// Stops the simulation
-	public void stopSimulationOf(String factoryId) {
-		System.out.println("Call to stopSimulationOf");
-		
-		Factory factory = getFactoryFromId(factoryId);
-		if (factory == null) { return;}
-		
-		factory.stopSimulation();
-		
-		System.out.println("SpringBoot: Simulation of :" + factoryId + "stopped");
-	}
-	*/
 	
 	
 	private void addNewFactory(String factoryId) throws IOException {
@@ -186,7 +163,7 @@ public class Controller {
 	}
 	
 	private Factory read(String factoryId) throws IOException {
-		System.out.println("SpringBoot:read :" + factoryId);
+		LOGGER.info("SpringBoot:read :" + factoryId);
 
         SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
 
@@ -214,48 +191,10 @@ public class Controller {
 			return (Factory) objectRead;
 			
 		} catch (IOException | ClassNotFoundException e) {
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 			return null;
 		} 
 	}
-	/*
-	@GetMapping("/persistenceManager/{factoryId}")
-	public final String clientGetPersistenceManager(@PathVariable String factoryId)
-	throws IOException {
-		System.out.println("SpringBoot :clientGetPersistenceManager");
-        SocketAddress sockAddr = new InetSocketAddress(netAddr, portNumber);
-
-        Socket socket = new Socket();
-        socket.connect(sockAddr);
-
-        OutputStream outputStream = socket.getOutputStream();
-        final ObjectOutputStream objOutStream = new ObjectOutputStream(outputStream);
-        
-        objOutStream.writeObject(factoryId); // send request to server
-        
-        objOutStream.flush();
-        
-        System.out.println("SpringBoot : commandSent");
-        
-        // read answer from server (must be factory object)
-        
-        try {
-        	
-	        final InputStream inputStream = socket.getInputStream();
-	        final InputStream bufInputStream = new BufferedInputStream(inputStream);
-	        final ObjectInputStream objectInputStream = new ObjectInputStream(bufInputStream);
-        
-			Object objectRead = objectInputStream.readObject();
-			objectInputStream.close();
-			
-			return objectMapper.writeValueAsString(objectRead);
-			
-		} catch (IOException | ClassNotFoundException e) {
-			System.out.println(e);
-			return null;
-		}
-	}
-	*/
 	
 	@GetMapping("/canvasChooser")
 	public final String clientGetCanvasChooser() throws IOException {
@@ -293,7 +232,7 @@ public class Controller {
 			return objectMapper.writeValueAsString(result);
 			
 		} catch (IOException | ClassNotFoundException e) {
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 			return null;
 		}
 	}

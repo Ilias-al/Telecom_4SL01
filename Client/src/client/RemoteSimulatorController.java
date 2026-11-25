@@ -7,12 +7,14 @@ import java.net.http.*;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.logging.Logger;
 
 import fr.tp.inf112.projects.canvas.controller.Observer;
 import fr.tp.inf112.projects.canvas.model.Canvas;
 import fr.tp.inf112.projects.canvas.model.CanvasPersistenceManager;
 import fr.tp.inf112.projects.canvas.view.CanvasViewer;
 import fr.tp.inf112.projects.graph.impl.BasicVertex;
+import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 import fr.tp.inf112.projects.robotsim.app.SimulatorController;
 import fr.tp.inf112.projects.robotsim.model.Component;
 import fr.tp.inf112.projects.robotsim.model.Factory;
@@ -32,6 +34,8 @@ public class RemoteSimulatorController extends SimulatorController{
 	private final ObjectMapper objectMapper;
 	
 	private List<Observer> observers;
+	
+	public static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
 	
 	public RemoteSimulatorController(ObjectMapper objectMapper, CanvasPersistenceManager persistenceManager) throws URISyntaxException
 	{
@@ -56,7 +60,6 @@ public class RemoteSimulatorController extends SimulatorController{
 		//final Factory remoteFactoryModel = requestFactory();
 		final Factory remoteFactoryModel = (Factory)getPersistenceManager().read(getCanvas().getId());
 		setCanvas(remoteFactoryModel);
-		System.out.println(remoteFactoryModel.isSimulationStarted());
 	}
 	
 	@Override
@@ -64,7 +67,7 @@ public class RemoteSimulatorController extends SimulatorController{
 		try {
 			postString("startAnimation");
 		} catch (IOException | InterruptedException e) {
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 		}
 	}
 
@@ -73,7 +76,7 @@ public class RemoteSimulatorController extends SimulatorController{
 		try {
 			postString("stopAnimation");
 		} catch (IOException | InterruptedException e) {
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 		}
 	}
 	
@@ -85,9 +88,8 @@ public class RemoteSimulatorController extends SimulatorController{
 		if (canvasModel == null) { return;}
 		try {
 			currentUri = new URI("http", null, "localhost", 8080, "/simulation/" + canvasModel.getId(),null, null);
-			System.out.println("Set id to " + canvasModel.getId());
 		} catch (URISyntaxException e) {
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 		}
 		//final List<Observer> observers = ((Factory)getCanvas()).getObservers();
 		for (final Observer observer : observers) {
@@ -104,8 +106,8 @@ public class RemoteSimulatorController extends SimulatorController{
 	
 	
 	private void postString(String s) throws IOException, InterruptedException {
-		if (currentUri == null) { System.out.println("Error, post factory without id");return ;}
-		System.out.println("Sending " + s);
+		if (currentUri == null) { LOGGER.severe("Error: post factory without id");return ;}
+		LOGGER.info("Sending " + s);
 		HttpRequest request =  HttpRequest.newBuilder().uri(currentUri)
 				.POST(HttpRequest.BodyPublishers.ofString(s)).build();
 		httpClient.send(request, HttpResponse.BodyHandlers.ofString());

@@ -114,6 +114,5 @@ public class TestRobotSimSerializationJSON {
 		System.out.println(factoryAsJsonString);
 		final Factory roundTrip = objectMapper.readValue(factoryAsJsonString,Factory.class);
 		System.out.println(roundTrip.toString());
-		//System.out.println(roundTrip.getFigures().toString());
 	}
 }

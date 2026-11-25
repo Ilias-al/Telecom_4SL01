@@ -13,8 +13,10 @@ import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.file.Paths;
+import java.util.logging.Logger;
 
 import fr.tp.inf112.projects.canvas.model.Canvas;
+import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 
 // FactoryPersistenceManagerServer
 // Save and load the factory on the server file system (MyPersistenceServer/ServerFileSystem/)
@@ -23,6 +25,8 @@ public class FactoryPersistenceManagerServer implements Runnable{
 	private ServerSocket serverSocket;
 	private final String directory;
 
+	public static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
+	
     public FactoryPersistenceManagerServer(int portNumber)
     {
     	directory = "./ServerFileSystem/";
@@ -32,9 +36,9 @@ public class FactoryPersistenceManagerServer implements Runnable{
         }
         catch(IOException e)
         {
-            System.out.println(e);
+            LOGGER.severe(e.toString());
         }
-        System.out.println("Persistence Server Ready");
+        LOGGER.config("Persistence Server Ready");
     }
 
     @Override
@@ -46,7 +50,7 @@ public class FactoryPersistenceManagerServer implements Runnable{
             	Thread.sleep(200);
                 Socket socket = serverSocket.accept();
 
-                System.out.println("Request Server Start");
+                LOGGER.info("Request Thread Start");
                 
                 final InputStream inputStream = socket.getInputStream();
                 final InputStream bufInputStream = new BufferedInputStream(inputStream);
@@ -86,16 +90,16 @@ public class FactoryPersistenceManagerServer implements Runnable{
                 	persist((Canvas) objectRead);
                 }
                 else {
-                	System.out.println("ERROR :Unknow object"); // TODO
-                	System.out.println(objectRead);
+                	LOGGER.warning("ERROR :Unknow object");
+                	LOGGER.warning(objectRead.toString());
                 }
                 
                 
-                System.out.println("Request Server End");
+                LOGGER.info("Request Thread End");
   
             }
             catch (IOException | ClassNotFoundException | InterruptedException e) {
-                System.out.println(e);
+            	LOGGER.severe(e.toString());
             }
         }
     }
@@ -103,7 +107,7 @@ public class FactoryPersistenceManagerServer implements Runnable{
 
 	public Canvas read(final String canvasId)
 	throws IOException {
-		System.out.println("Server : Read");
+		LOGGER.info("Reading " + canvasId);
 		try (
 			final InputStream fileInputStream = new FileInputStream(directory + canvasId);
 			final InputStream bufInputStream = new BufferedInputStream(fileInputStream);
@@ -119,7 +123,7 @@ public class FactoryPersistenceManagerServer implements Runnable{
 
 	public void persist(Canvas canvasModel)
 	throws IOException {
-		System.out.println("Server : Persist");
+		LOGGER.info("Persisting " + canvasModel.getId());
 		try (
 			final OutputStream fileOutStream = new FileOutputStream(directory + canvasModel.getId());
 			final OutputStream bufOutStream = new BufferedOutputStream(fileOutStream);

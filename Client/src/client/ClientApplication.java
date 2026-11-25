@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.logging.Logger;
 
 import fr.tp.inf112.projects.canvas.view.CanvasViewer;
 import fr.tp.inf112.projects.graph.impl.BasicVertex;
+import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 import fr.tp.inf112.projects.robotsim.model.Component;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import tools.jackson.databind.DefaultTyping;
@@ -17,6 +19,8 @@ import tools.jackson.databind.jsontype.PolymorphicTypeValidator;
 
 public class ClientApplication {
 
+	public static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
+	
 	public static void main(String[] args) {
 		
 		try {
@@ -53,7 +57,7 @@ public class ClientApplication {
 			
 			
 		} catch (URISyntaxException | IOException | InterruptedException e) {
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 		}
 		
 	}

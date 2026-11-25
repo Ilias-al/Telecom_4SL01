@@ -66,7 +66,6 @@ public class Room extends Component {
 	}
 	
 	public List<Area> getAreas() {
-		//System.out.println(bottomWall.toString());
 		return areas;
 	}
 

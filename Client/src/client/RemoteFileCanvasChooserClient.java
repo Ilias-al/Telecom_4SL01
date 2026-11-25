@@ -7,10 +7,12 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
+import java.util.logging.Logger;
 
 import javax.swing.JOptionPane;
 
 import fr.tp.inf112.projects.canvas.view.FileCanvasChooser;
+import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 import tools.jackson.databind.ObjectMapper;
 
 public class RemoteFileCanvasChooserClient extends FileCanvasChooser{
@@ -18,6 +20,8 @@ public class RemoteFileCanvasChooserClient extends FileCanvasChooser{
 	final URI uri;
 	private final HttpClient httpClient;
 	private final ObjectMapper objectMapper;
+	
+	public static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
 	
 	public RemoteFileCanvasChooserClient(ObjectMapper objectMapper,String fileExtension, String documentTypeLabel) throws URISyntaxException {
 		super(null, fileExtension, documentTypeLabel);
@@ -36,11 +40,10 @@ public class RemoteFileCanvasChooserClient extends FileCanvasChooser{
 		try {
 			response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 		} catch (IOException | InterruptedException e) {
-			// TODO Auto-generated catch block
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 		}
 		
-		System.out.println("RemoteFileCanvasChooserClient : sendRequest");
+		LOGGER.info("RemoteFileCanvasChooserClient : sendRequest");
 		
         // read answer from server
 		
@@ -52,12 +55,12 @@ public class RemoteFileCanvasChooserClient extends FileCanvasChooser{
 		if (open) {
 			String fileName = (String) JOptionPane.showInputDialog(null,"Select Save File",null,0,null, subFiles,null);
 			
-			System.out.println("Openning : " + fileName);
+			LOGGER.info("Openning : " + fileName);
 			return fileName;
 		}
 		else {
 			String fileName = (String) JOptionPane.showInputDialog("Type Save File Name (.factory automaticly added)");
-			System.out.println("Saving : " + fileName);
+			LOGGER.info("Saving : " + fileName);
 			return fileName + ".factory";
 		}
 	    

@@ -14,20 +14,22 @@ import java.net.Socket;
 import java.net.SocketAddress;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.logging.Logger;
 
 import javax.swing.JOptionPane;
 
 import fr.tp.inf112.projects.canvas.view.FileCanvasChooser;
+import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 
 public class RemoteFileCanvasChooser extends FileCanvasChooser{
     
 	final int serverPortNumber;
 	
+	public static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
+	
 	public RemoteFileCanvasChooser(String fileExtension, String documentTypeLabel,int serverPortNumber) {
 		super(null, fileExtension, documentTypeLabel);
 		this.serverPortNumber = serverPortNumber;
-		
-		System.out.println("RemoteFileCanvasChooser ready");
 	}
 	
 	@Override
@@ -61,19 +63,20 @@ public class RemoteFileCanvasChooser extends FileCanvasChooser{
 	        objectInputStream.close();
 			
 		} catch (IOException | ClassNotFoundException e) {
-			System.out.println(e);
+			LOGGER.severe(e.toString());
 			return null;
 		}
 	
 		if (open) {
-		    System.out.print("Before Open : ");
 			String fileName = (String) JOptionPane.showInputDialog(null,"Select Save File",null,0,null, subFiles,null);
 
+			LOGGER.info("RemoteFileCanvasChooser: loading " + fileName);
 			return fileName;
 		}
 		else {
 			String fileName = (String) JOptionPane.showInputDialog("Type Save File Name (.factory automaticly added)");
 			
+			LOGGER.info("RemoteFileCanvasChooser: saving " + fileName + ".factory");
 			return fileName + ".factory";
 		}
 	    
