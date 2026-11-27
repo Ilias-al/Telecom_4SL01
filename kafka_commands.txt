@@ -1,3 +1,6 @@
+# Directory :
+cd Telecom/SLR/Telecom_4SL01/kafka_2.13-3.9.0
+
 # Zookeeper :
 bin/zookeeper-server-start.sh config/zookeeper.properties
 
@@ -8,9 +11,10 @@ bin/kafka-server-start.sh config/server.properties
 bin/kafka-topics.sh --create --topic xyz --bootstrap-server localhost:9092
 
 # Consume Topic xyz :
-sbin/kafka-console-consumer.sh --topic xyz --from-beginning --bootstrap-server localhost:9092
+bin/kafka-console-consumer.sh --topic xyz --from-beginning --bootstrap-server localhost:9092
 
 # Publish Topic xyz :
 bin/kafka-console-producer.sh --topic xyz --bootstrap-server localhost:9092
 
+simulation-topic-newnewFact.factory
 

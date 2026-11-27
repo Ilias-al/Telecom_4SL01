@@ -44,6 +44,8 @@ public class ClientApplication {
 
 			//client.updateViewer();
 			
+			LOGGER.info("Client ready");
+			
 			final CanvasViewer factoryViewer = new CanvasViewer(client);
 			client.addViewer(factoryViewer);
 			

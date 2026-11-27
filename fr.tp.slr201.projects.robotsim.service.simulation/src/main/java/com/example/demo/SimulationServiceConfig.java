@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 
-import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.context.annotation.Bean;
@@ -21,7 +20,6 @@ import fr.tp.inf112.projects.robotsim.model.Component;
 import fr.tp.inf112.projects.robotsim.model.Factory;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import tools.jackson.databind.DefaultTyping;
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import tools.jackson.databind.jsontype.PolymorphicTypeValidator;
@@ -30,36 +28,34 @@ import tools.jackson.databind.jsontype.PolymorphicTypeValidator;
 
 @Configuration
 public class SimulationServiceConfig {
-	@Bean
-	@Primary
-	public ObjectMapper objectMapper() {
-		final PolymorphicTypeValidator typeValidator =
-			BasicPolymorphicTypeValidator.builder()
-			.allowIfSubType(PositionedShape.class.getPackageName())
-			.allowIfSubType(Component.class.getPackageName())
-			.allowIfSubType(BasicVertex.class.getPackageName())
-			.allowIfSubType(ArrayList.class.getName())
-			.allowIfSubType(LinkedHashSet.class.getName())
-			.build();
-		final ObjectMapper objectMapper = JsonMapper.builder()
-				.activateDefaultTyping(typeValidator, DefaultTyping.NON_FINAL).build();
-	return objectMapper;
+	
+	JsonMapper jsonMapper() {
+	    final PolymorphicTypeValidator typeValidator =
+	        BasicPolymorphicTypeValidator.builder()
+	            .allowIfSubType(PositionedShape.class.getPackageName())
+	            .allowIfSubType(Component.class.getPackageName())
+	            .allowIfSubType(BasicVertex.class.getPackageName())
+	            .allowIfSubType(ArrayList.class.getName())
+	            .allowIfSubType(LinkedHashSet.class.getName())
+	            .build();
+
+	    return JsonMapper.builder()
+	        .activateDefaultTyping(typeValidator, DefaultTyping.NON_FINAL)
+	        .build();
 	}
 	
-	@Bean
+	@Bean("jeSaisPas")
 	ProducerFactory<String, Factory> producerFactory(){
 		final Map<String, Object> config = new HashMap<>();
+		
 		config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
-					ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG);
+				SimulationServiceUtils.BOOTSTRAP_SERVERS);
 		
-		final JacksonJsonSerializer<Factory> factorySerializer =
-				new JacksonJsonSerializer<Factory>();
-		
-		return new DefaultKafkaProducerFactory<>(config,
-										new StringSerializer(),factorySerializer);
+
+		return new DefaultKafkaProducerFactory<>(config,new StringSerializer(),new JacksonJsonSerializer<Factory>(jsonMapper()));
 	}
 	
-	@Bean
+	@Bean("monKafkaTemplate")
 	@Primary
 	KafkaTemplate<String, Factory> kafkaTemplate(){
 		return new KafkaTemplate<>(producerFactory());

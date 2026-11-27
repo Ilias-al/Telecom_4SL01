@@ -45,8 +45,6 @@ public class RemoteSimulatorController extends SimulatorController{
 		observers = new ArrayList<Observer>(0);
 		httpClient = HttpClient.newHttpClient();
 		currentUri = null;
-		
-	
 	}
 	
 	public void addViewer(Observer observer) {
@@ -57,9 +55,17 @@ public class RemoteSimulatorController extends SimulatorController{
 	public void updateViewer() throws InterruptedException, IOException {
 
 		if (getCanvas() == null) { return;}
+		
+		FactorySimulationEventConsumer consumer = new FactorySimulationEventConsumer(this);
+		LOGGER.info("Start consumer.consumeMessages()");
+		consumer.consumeMessages();
+		LOGGER.info("End consumer.consumeMessages()");
+		
+		/*
 		//final Factory remoteFactoryModel = requestFactory();
 		final Factory remoteFactoryModel = (Factory)getPersistenceManager().read(getCanvas().getId());
 		setCanvas(remoteFactoryModel);
+		*/
 	}
 	
 	@Override

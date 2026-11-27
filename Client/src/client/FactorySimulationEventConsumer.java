@@ -29,16 +29,20 @@ public class FactorySimulationEventConsumer {
 		StringDeserializer.class);
 		props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
 		StringDeserializer.class);
+		
+		System.out.println(props);
+		
 		this.consumer = new KafkaConsumer<>(props);
 		final String topicName =
 				SimulationServiceUtils.getTopicName((Factory)controller.getCanvas());
 		
+		System.out.println("Topic Name : " + topicName);
 		this.consumer.subscribe(Collections.singletonList(topicName));
 	}
 	
 	public void consumeMessages() {
 		try {
-			while (controller.isAnimationRunning()) {
+			while (true){//controller.isAnimationRunning()) {
 				final ConsumerRecords<String, String> records =
 						consumer.poll(Duration.ofMillis(100));
 				

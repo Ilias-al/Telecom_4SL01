@@ -1,7 +1,5 @@
 package com.example.demo;
 
-import java.io.Serializable;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
 
@@ -12,26 +10,15 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.support.MessageBuilder;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import fr.tp.inf112.projects.canvas.controller.Observer;
 import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 import fr.tp.inf112.projects.robotsim.model.Factory;
 import fr.tp.inf112.projects.robotsim.model.FactoryModelChangedNotifier;
 
-public class KafkaFactoryModelChangeNotifier implements FactoryModelChangedNotifier, Serializable {
-
-	@JsonProperty("serialVersionUID")
-	private static final long serialVersionUID = 5591913523606668393L;
+public class KafkaFactoryModelChangeNotifier implements FactoryModelChangedNotifier {
 	
-	@JsonIgnore
-	private transient List<Observer> observers;
-	
-	@JsonProperty("factoryModel")
 	private Factory factoryModel;
 	
-	@JsonProperty("simulationEventTemplate")
 	private KafkaTemplate<String, Factory> simulationEventTemplate;
 	
 	public static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
@@ -40,13 +27,14 @@ public class KafkaFactoryModelChangeNotifier implements FactoryModelChangedNotif
 			KafkaTemplate<String, Factory> simulationEventTemplate)
 	{
 		super();
-		observers = null;
 		this.factoryModel = factoryModel;
 		this.simulationEventTemplate = simulationEventTemplate;
 		
 		TopicBuilder.name("simulation-" + this.factoryModel.getId()).build();
 	}
 	
+	
+		
 	@Override
 	public void notifyObservers() {
 		
@@ -68,6 +56,13 @@ public class KafkaFactoryModelChangeNotifier implements FactoryModelChangedNotif
 		catch (RuntimeException e)
 		{
 			LOGGER.severe(e.toString());
+			e.printStackTrace();
+			try {
+				Thread.sleep(1000);
+			} catch (InterruptedException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
 		}
 		
 	}

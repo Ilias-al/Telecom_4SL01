@@ -16,6 +16,7 @@ import java.util.logging.Logger;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Bean;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,8 +46,15 @@ public class Controller {
 	@Autowired
 	private KafkaTemplate<String, Factory> simulationEventTemplate;
 	
-	public Controller(@Qualifier("MonMapperQuiMarchePas") ObjectMapper objectMapper) {
+	public Controller(
+					@Qualifier("MonMapperQuiMarchePas") ObjectMapper objectMapper,
+					@Qualifier("monKafkaTemplate") KafkaTemplate<String, Factory> kafkaTemplate) {
+		
 		this.objectMapper = objectMapper;
+		this.simulationEventTemplate = kafkaTemplate;
+		
+		LOGGER.warning(kafkaTemplate.getProducerFactory().toString());
+		
 		LOGGER.config(objectMapper.getClass().getName());
 		this.portNumber = 8800;
 		

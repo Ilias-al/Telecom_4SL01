@@ -38,7 +38,7 @@ public class FactoryPersistenceManagerServer implements Runnable{
         {
             LOGGER.severe(e.toString());
         }
-        LOGGER.config("Persistence Server Ready");
+        LOGGER.info("Persistence Server Ready");
     }
 
     @Override

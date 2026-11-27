@@ -13,5 +13,6 @@
 	<classpathentry kind="lib" path="/fr.tp.inf112.projects.robotsim/libs/canvas-viewer.jar" sourcepath="/fr.tp.inf112.projects.robotsim/libs/canvas-viewer.jar"/>
 	<classpathentry kind="lib" path="/fr.tp.inf112.projects.robotsim/libs/graph.jar"/>
 	<classpathentry kind="lib" path="/home/ilias/.m2/repository/org/apache/kafka/kafka-clients/4.2.2/kafka-clients-4.2.2.jar"/>
+	<classpathentry kind="lib" path="/home/ilias/Telecom/SLR/Telecom_4SL01/slf4j-api-2.0.16.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

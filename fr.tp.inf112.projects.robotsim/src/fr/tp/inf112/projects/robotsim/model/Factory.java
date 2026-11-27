@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -19,7 +20,7 @@ import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 public class Factory extends Component implements Canvas, Observable {
 
 	@JsonProperty("serialVersionUID")
-	private static final long serialVersionUID = 5156526483612458192L;
+	private static final long serialVersionUID = 5156526483612458193L;
 	
 	@JsonProperty("DEFAULT")
 	private static final ComponentStyle DEFAULT = new ComponentStyle(5.0f);
@@ -31,15 +32,14 @@ public class Factory extends Component implements Canvas, Observable {
 	//@JsonIgnore
 	//private transient List<Observer> observers;
 
-	//@JsonIgnore
 	@JsonProperty("simulationStarted")
 	private transient boolean simulationStarted;
 	
 	@JsonProperty("pathResolution")
 	private int pathResolution;
 	
-	@JsonProperty("notifier")
-	private FactoryModelChangedNotifier notifier;
+	@JsonIgnore
+	private transient FactoryModelChangedNotifier notifier;
 
 	public Factory() { this(0,0,"null",0);}
 	
@@ -56,6 +56,7 @@ public class Factory extends Component implements Canvas, Observable {
 		notifier = new FactoryModelChangedNotifierClass();
 	}
 	
+	@JsonIgnore
 	public void setNotifier(FactoryModelChangedNotifier notifier)
 	{
 		this.notifier = notifier;
