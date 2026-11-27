@@ -28,8 +28,8 @@ public class Factory extends Component implements Canvas, Observable {
 	@JsonProperty("components")
     private final List<Component> components;
 
-	@JsonIgnore
-	private transient List<Observer> observers;
+	//@JsonIgnore
+	//private transient List<Observer> observers;
 
 	//@JsonIgnore
 	@JsonProperty("simulationStarted")
@@ -37,6 +37,9 @@ public class Factory extends Component implements Canvas, Observable {
 	
 	@JsonProperty("pathResolution")
 	private int pathResolution;
+	
+	@JsonProperty("notifier")
+	private FactoryModelChangedNotifier notifier;
 
 	public Factory() { this(0,0,"null",0);}
 	
@@ -48,10 +51,17 @@ public class Factory extends Component implements Canvas, Observable {
 		
 		this.pathResolution = pathResolution;
 		components = new ArrayList<>();
-		observers = null;
 		simulationStarted = false;
+		
+		notifier = new FactoryModelChangedNotifierClass();
 	}
 	
+	public void setNotifier(FactoryModelChangedNotifier notifier)
+	{
+		this.notifier = notifier;
+	}
+	
+	/*
 	@JsonIgnore
 	public List<Observer> getObservers() {
 		if (observers == null) {
@@ -60,21 +70,33 @@ public class Factory extends Component implements Canvas, Observable {
 		
 		return observers;
 	}
+	*/
 
 	@Override
 	public boolean addObserver(Observer observer) {
-		return getObservers().add(observer);
+		if (notifier != null) {
+			return notifier.addObserver(observer);
+		}
+		return false;
+		//return getObservers().add(observer);
 	}
 
 	@Override
 	public boolean removeObserver(Observer observer) {
-		return getObservers().remove(observer);
+		if (notifier != null) {
+			return notifier.removeObserver(observer);
+		}
+		return false;
+		//return getObservers().remove(observer);
 	}
 	
 	public void notifyObservers() {
-		for (final Observer observer : getObservers()) {
-			observer.modelChanged();
+		if (notifier != null) {
+			notifier.notifyObservers();
 		}
+		//for (final Observer observer : getObservers()) {
+		//	observer.modelChanged();
+		//}
 	}
 	
 	public boolean addComponent(final Component component) {

@@ -14,7 +14,7 @@ import fr.tp.inf112.projects.canvas.model.Shape;
 public abstract class Component implements Figure, Serializable, Runnable {
 	
 	@JsonProperty("serialVersionUID")
-	private static final long serialVersionUID = -5960950869184030220L;
+	private static final long serialVersionUID = -5960950869184030221L;
 
 	@JsonProperty("id")
 	private String id;

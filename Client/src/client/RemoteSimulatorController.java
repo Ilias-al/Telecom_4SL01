@@ -80,6 +80,10 @@ public class RemoteSimulatorController extends SimulatorController{
 		}
 	}
 	
+	public void setCanvasFromString(final String s) {
+		setCanvas(objectMapper.readValue(s, Canvas.class));
+	}
+	
 	@Override
 	public void setCanvas(final Canvas canvasModel) {
 		

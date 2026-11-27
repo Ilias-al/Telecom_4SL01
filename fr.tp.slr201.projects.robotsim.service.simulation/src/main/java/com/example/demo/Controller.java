@@ -14,7 +14,9 @@ import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.logging.Logger;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 import fr.tp.inf112.projects.canvas.model.Canvas;
 import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 import fr.tp.inf112.projects.robotsim.model.Factory;
+import fr.tp.inf112.projects.robotsim.model.FactoryModelChangedNotifier;
 import tools.jackson.databind.ObjectMapper;
 
 @RestController
@@ -38,6 +41,9 @@ public class Controller {
 	private final ObjectMapper objectMapper;
 	
 	public static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
+	
+	@Autowired
+	private KafkaTemplate<String, Factory> simulationEventTemplate;
 	
 	public Controller(@Qualifier("MonMapperQuiMarchePas") ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;
@@ -83,12 +89,6 @@ public class Controller {
 		
 		return null;
 	}
-
-	
-	
-	
-	
-	
 	
 	
 	@PostMapping("/simulation/{factoryId}")
@@ -116,7 +116,14 @@ public class Controller {
 	
 	private void startAnimation(String factoryId) {
 		LOGGER.info("SpringBoot: startAnimation of " + factoryId);
-		getFactoryFromId(factoryId).startSimulation();
+		
+		Factory factory = getFactoryFromId(factoryId);
+		
+		final FactoryModelChangedNotifier notifier = new
+				KafkaFactoryModelChangeNotifier(factory, simulationEventTemplate);
+				factory.setNotifier(notifier);
+				
+		factory.startSimulation();
 	}
 	
 	public void stopAnimation(String factoryId) {
