@@ -69,7 +69,6 @@ public class FactoryPersistenceManagerServer implements Runnable{
                 	if (inputMessage.equals("requestFiles")) // send server's files
                 	{
                 		File pathDirectory = Paths.get(directory).toFile();
-                		//objectOutputStream.writeObject("./ServerFileSystem/"); // File Path (String)
                 		objectOutputStream.writeObject(pathDirectory.list()); // sub Files (String List)
                 		
                 		

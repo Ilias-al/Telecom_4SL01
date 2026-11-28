@@ -1,6 +1,7 @@
 package fr.tp.inf112.projects.robotsim.model;
 
 import java.io.Serializable;
+import java.util.logging.Logger;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -8,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import fr.tp.inf112.projects.canvas.model.Figure;
 import fr.tp.inf112.projects.canvas.model.Style;
+import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.canvas.model.Shape;
 
@@ -28,6 +30,8 @@ public abstract class Component implements Figure, Serializable, Runnable {
 	
 	@JsonProperty("name")
 	private final String name;
+	
+	protected static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
 
 	protected Component() { this(null,null,null);}
 	
@@ -52,10 +56,11 @@ public abstract class Component implements Figure, Serializable, Runnable {
 				
 				behave();
 				
-				Thread.sleep(50); // 50ms
+				Thread.sleep(150); // 50ms
 			}
 			catch(InterruptedException e)
 			{
+				LOGGER.severe(e.toString());
 			}
 		}
 	}

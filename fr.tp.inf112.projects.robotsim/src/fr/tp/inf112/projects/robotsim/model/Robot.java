@@ -1,9 +1,9 @@
 package fr.tp.inf112.projects.robotsim.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import java.util.concurrent.locks.Lock;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -41,6 +41,7 @@ public class Robot extends Component {
 	@JsonIgnore
 	private transient Iterator<Component> targetComponentsIterator;
 	
+	@JsonProperty("currTargetComponent")
 	private Component currTargetComponent;
 	
 	@JsonIgnore
@@ -52,12 +53,12 @@ public class Robot extends Component {
 	@JsonProperty("blockedTargetPosition")
 	private Position blockedTargetPosition;
 	
+	@JsonProperty("pathFinder")
 	private FactoryPathFinder pathFinder;
 	
+	@JsonProperty("graphLocks")
 	private GraphLocks graphLocks;
 	
-	private Random random;
-
 	public Robot() { this(null,null,null,null,null,"null");}
 	
 	public Robot(final Factory factory,
@@ -73,8 +74,6 @@ public class Robot extends Component {
 		this.graphLocks = graphLocks;
 		
 		this.battery = battery;
-		
-		random = new Random();
 		
 		targetComponents = new ArrayList<>();
 		currTargetComponent = null;
@@ -150,28 +149,46 @@ public class Robot extends Component {
 	
 	private Position findFreeNeighbouringPosition() {
 		
+		int pathResolution = getFactory().getPathResolution();
+		
 		int x = getPosition().getxCoordinate();
 		int y = getPosition().getyCoordinate();
 		
-		// tries to find a free random position around the robot (this can go inside and through walls
-		for (int i = 0; i< 10;i++) // 10 tries before giving up
+		
+		// tries to find the first free position around the 4 surronding cases (in random order)
+		
+		ArrayList<Position> surrondingPositions = new ArrayList<Position>();
+		surrondingPositions.add(new Position(x,					y - pathResolution));
+		surrondingPositions.add(new Position(x,					y + pathResolution));
+		surrondingPositions.add(new Position(x + pathResolution,y				  ));
+		surrondingPositions.add(new Position(x - pathResolution,y				  ));
+		Collections.shuffle(surrondingPositions);
+		
+		for (Position position : surrondingPositions)
 		{
-			int newX = x + (random.nextInt() % 10) - 5;
-			int newY = y + (random.nextInt() % 10) - 5;
 			
-			if ((newX < 0 || newX >= getFactory().getWidth()) && // outside the factory
-				(newY < 0 || newY >= getFactory().getHeight())) {
+			// If a robot is on this position we skip it
+			if (getFactory().getMobileComponentAt(position,this) instanceof Robot)  {
+				continue;
+			}
+						
+			// Compute a path to this newPosition
+			// (We need a component at this position for the computation)
+			Component dummyComponent = new Puck(null,
+								new CircularShape(position.getxCoordinate(),position.getyCoordinate(),1),
+								"dummy Component");
+			
+			final List<Position> newPath = pathFinder.findPath(this, dummyComponent);
+			
+			LOGGER.fine(getName() + " found new path of size : " + newPath.size());
+			
+			// If no paths found, or the path is too long(e.g. go through a wall) we skip this position
+			if (newPath == null || newPath.size() == 0 || newPath.size() > 2) {
 				continue;
 			}
 			
-			Position newPosition = new Position(newX,newY);
-			final Component otherComponent = getFactory().getMobileComponentAt(newPosition,this);
-			
-			if (otherComponent instanceof Robot)  { // a robot is on this position
-				continue;
-			}
-			
-			return newPosition;
+			// Position found
+			return position;
 		}
 		
 		return null;
@@ -183,11 +200,13 @@ public class Robot extends Component {
 		int displacement = motion == null ? 0 : moveToTarget(motion);
 		
 		if (displacement != 0) {
+			blocked = false;
 			notifyObservers();
 		}
 		else if (isLivelyLocked()) {
 			final Position freeNeighbouringPosition = findFreeNeighbouringPosition();
 			if (freeNeighbouringPosition != null) {
+				blocked = false;
 				blockedTargetPosition = freeNeighbouringPosition;
 				displacement = moveToNextPathPosition();
 				computePathToCurrentTargetComponent();
@@ -212,8 +231,9 @@ public class Robot extends Component {
 		try {
 			currentLock.unlock();
 		}
-		catch(IllegalMonitorStateException e) {}
-
+		catch(IllegalMonitorStateException e) {
+			// don't care if we unlock an already unlocked lock
+		}
 		
 		return motion.moveToTarget();
 	}
@@ -234,7 +254,6 @@ public class Robot extends Component {
 			computePathToCurrentTargetComponent();
 		}
 		if (!currentPathPositionsIter.hasNext()) {
-
 			// There is no free path to the target
 			blocked = true;
 			
@@ -251,6 +270,7 @@ public class Robot extends Component {
 		// If there is another robot, memorize the blocked target position for the next run
 		if (getFactory().hasMobileComponentAt(shape, this)) {
 			this.blockedTargetPosition = targetPosition;
+			blocked = true;
 			
 			return null;
 		}
@@ -267,8 +287,7 @@ public class Robot extends Component {
 			computePathToCurrentTargetComponent();
 		}
 		// If a target position was memorized, it means that the robot was blocked during the last iteration 
-		// so it waited for another robot to pass. So try to move to this memorized position otherwise move to  
-		// the next position from the path
+		// so it waited for another robot to pass. Now it can move to this position
 		return this.blockedTargetPosition == null ? currentPathPositionsIter.next() : this.blockedTargetPosition;
 	}
 	
@@ -282,16 +301,14 @@ public class Robot extends Component {
 	                                                                   this);
 
 	    if (otherComponent instanceof Robot)  {
+	    	blocked = true;
 	    	return true;
-	    	//Position otherPosition = ((Robot) otherComponent).getBlockedTargetPosition();
-	    	//if (otherPosition == null) { System.out.println("other is not block"); return false;}
-	    	//System.out.println(getPosition().toString() + otherPosition.toString());
-		    //return getPosition().equals(((Robot) otherComponent).getBlockedTargetPosition());
 	    }
 	    
 	    return false;
 	}
 
+	@JsonIgnore
 	private boolean hasReachedCurrentTarget() {
 		return getPositionedShape().overlays(currTargetComponent.getPositionedShape());
 	}

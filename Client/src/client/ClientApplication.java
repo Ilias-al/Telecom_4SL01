@@ -17,6 +17,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import tools.jackson.databind.jsontype.PolymorphicTypeValidator;
 
+// Main application for the clients
 public class ClientApplication {
 
 	public static final Logger LOGGER = Logger.getLogger(SimulatorApplication.class.getName());
@@ -41,8 +42,6 @@ public class ClientApplication {
 			final RemoteFileCanvasChooserClient canvasChooser = new RemoteFileCanvasChooserClient(objectMapper,"factory", "Puck Factory");
 			final RemotePersistenceManagerClient persistenceManager = new RemotePersistenceManagerClient(objectMapper, canvasChooser);
 			final RemoteSimulatorController client = new RemoteSimulatorController(objectMapper,persistenceManager);
-
-			//client.updateViewer();
 			
 			LOGGER.info("Client ready");
 			

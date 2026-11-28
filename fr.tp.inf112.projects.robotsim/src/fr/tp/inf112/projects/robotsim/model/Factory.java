@@ -20,7 +20,7 @@ import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 public class Factory extends Component implements Canvas, Observable {
 
 	@JsonProperty("serialVersionUID")
-	private static final long serialVersionUID = 5156526483612458193L;
+	private static final long serialVersionUID = 5156526483612458194L;
 	
 	@JsonProperty("DEFAULT")
 	private static final ComponentStyle DEFAULT = new ComponentStyle(5.0f);
@@ -75,26 +75,30 @@ public class Factory extends Component implements Canvas, Observable {
 
 	@Override
 	public boolean addObserver(Observer observer) {
-		if (notifier != null) {
-			return notifier.addObserver(observer);
+		if (notifier == null) {
+			setNotifier(new FactoryModelChangedNotifierClass());
 		}
-		return false;
+
+		return notifier.addObserver(observer);
 		//return getObservers().add(observer);
 	}
 
 	@Override
 	public boolean removeObserver(Observer observer) {
-		if (notifier != null) {
-			return notifier.removeObserver(observer);
+		if (notifier == null) {
+			setNotifier(new FactoryModelChangedNotifierClass());
 		}
-		return false;
+		
+		return notifier.removeObserver(observer);
 		//return getObservers().remove(observer);
 	}
 	
 	public void notifyObservers() {
-		if (notifier != null) {
-			notifier.notifyObservers();
+		if (notifier == null) {
+			setNotifier(new FactoryModelChangedNotifierClass());
 		}
+		
+		notifier.notifyObservers();
 		//for (final Observer observer : getObservers()) {
 		//	observer.modelChanged();
 		//}

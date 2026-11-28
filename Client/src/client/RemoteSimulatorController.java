@@ -61,8 +61,7 @@ public class RemoteSimulatorController extends SimulatorController{
 		consumer.consumeMessages();
 		LOGGER.info("End consumer.consumeMessages()");
 		
-		/*
-		//final Factory remoteFactoryModel = requestFactory();
+		/* HTTP method
 		final Factory remoteFactoryModel = (Factory)getPersistenceManager().read(getCanvas().getId());
 		setCanvas(remoteFactoryModel);
 		*/

@@ -5,18 +5,28 @@ import java.util.ArrayList;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import fr.tp.inf112.projects.robotsim.model.Position;
 
 // Stores a lock for each graph node.
-// Used for robots synchronization
-// TODO serializable ??
+// Shared among all robots
+// Assures that no robot are at same place
 public class GraphLocks implements Serializable{
 	
+	@JsonProperty("serialVersionUID")
 	private static final long serialVersionUID = 7768754867835584352L;
 
 	private transient ArrayList<ArrayList<Lock>> lockMatrix;
 	
-	private final int dimensionX,dimensionY,resolution;
+	@JsonProperty("dimensionX")
+	private final int dimensionX;
+	
+	@JsonProperty("dimensionY")
+	private final int dimensionY;
+	
+	@JsonProperty("resolution")
+	private final int resolution;
 	
 	public GraphLocks(int dimensionX, int dimensionY,int resolution) {
 		
