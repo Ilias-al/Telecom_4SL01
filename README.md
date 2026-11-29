@@ -33,6 +33,6 @@ This project is composed of 4 main applications all in differents folders:
   - **Client Application** (kafka subscriber)
 
 ### What is implemented :
-- **Deadlock freedom** : Two robots cannot be in the same place, and when a deadlock is detected, each robot will try to find a free neighbour position in the 4 adjacents cases around
+- **Deadlock freedom** : Two robots cannot occupy the same position. When a deadlock is detected, each robot attempts to move to a free neighboring position among the four adjacent cells.
 - **Persistance** : Factories can be load and saved in the persistance server file system *"MyPersistenceServer/ServerFileSystem"*
 - **Kafka** :  The spring boot server uses kafka to send the factories to the client. However the other communications between them (StartAnimation/StopAnimation, Save/Open) still uses synchronous HTTP. The persistence server and the spring boot server communicate through socket.
