@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import fr.tp.inf112.projects.graph.DijkstraAlgorithm;
 import fr.tp.inf112.projects.graph.Edge;
 import fr.tp.inf112.projects.graph.Vertex;
@@ -21,6 +23,7 @@ public class CustomDijkstraFactoryPathFinder extends AbstractFactoryPathFinder<G
 	/**
 	 * 
 	 */
+	@JsonProperty("serialVersionUID")
 	private static final long serialVersionUID = 6996131946200605552L;
 
 	public CustomDijkstraFactoryPathFinder(final Factory factoryModel,

@@ -30,19 +30,18 @@ public class FactorySimulationEventConsumer {
 		props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
 		StringDeserializer.class);
 		
-		System.out.println(props);
 		
 		this.consumer = new KafkaConsumer<>(props);
 		final String topicName =
 				SimulationServiceUtils.getTopicName((Factory)controller.getCanvas());
 		
-		System.out.println("Topic Name : " + topicName);
+		LOGGER.config("Topic Name : " + topicName);
 		this.consumer.subscribe(Collections.singletonList(topicName));
 	}
 	
 	public void consumeMessages() {
 		try {
-			while (true){//controller.isAnimationRunning()) {
+			do {
 				final ConsumerRecords<String, String> records =
 						consumer.poll(Duration.ofMillis(100));
 				
@@ -50,7 +49,7 @@ public class FactorySimulationEventConsumer {
 					LOGGER.fine("Received JSON Factory text '" + record.value() + "'.");
 					controller.setCanvasFromString(record.value());
 				}
-			}
+			} while (controller.isAnimationRunning());
 		}
 		finally {
 			consumer.close();

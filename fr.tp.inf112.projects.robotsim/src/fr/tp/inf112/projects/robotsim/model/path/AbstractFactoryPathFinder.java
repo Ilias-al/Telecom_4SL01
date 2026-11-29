@@ -6,6 +6,12 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.logging.Logger;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
+
 import fr.tp.inf112.projects.robotsim.app.SimulatorApplication;
 import fr.tp.inf112.projects.robotsim.model.Factory;
 import fr.tp.inf112.projects.robotsim.model.Position;
@@ -20,12 +26,16 @@ public abstract class AbstractFactoryPathFinder<Graph, Vertex> implements Factor
 	
 	private static final Logger LOGGER = Logger.getLogger(AbstractFactoryPathFinder.class.getName());
 	
+	@JsonProperty("serialVersionUID")
 	private static final long serialVersionUID = 3864762720560889146L;
-
+	
+	@JsonIgnore
 	private final Factory factoryModel;
 	
+	@JsonProperty("resolution")
 	private final int resolution;
 	
+	@JsonIgnore
 	private transient Graph graph;
 
 	public AbstractFactoryPathFinder(final Factory factoryModel,

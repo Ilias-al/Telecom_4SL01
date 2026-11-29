@@ -12,6 +12,8 @@ import org.jgrapht.graph.DefaultDirectedGraph;
 import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.traverse.DepthFirstIterator;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import fr.tp.inf112.projects.robotsim.model.Component;
 import fr.tp.inf112.projects.robotsim.model.Factory;
 import fr.tp.inf112.projects.robotsim.model.Position;
@@ -23,6 +25,7 @@ public class JGraphTDijkstraFactoryPathFinder extends AbstractFactoryPathFinder<
 	/**
 	 * 
 	 */
+	@JsonProperty("serialVersionUID")
 	private static final long serialVersionUID = -7396132432169002382L;
 
 	public JGraphTDijkstraFactoryPathFinder(final Factory factoryModel,

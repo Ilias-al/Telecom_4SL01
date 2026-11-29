@@ -6,8 +6,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.locks.Lock;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 
 import fr.tp.inf112.projects.canvas.model.Style;
 import fr.tp.inf112.projects.canvas.model.impl.RGBColor;
@@ -53,7 +57,7 @@ public class Robot extends Component {
 	@JsonProperty("blockedTargetPosition")
 	private Position blockedTargetPosition;
 	
-	@JsonProperty("pathFinder")
+	@JsonIgnore
 	private FactoryPathFinder pathFinder;
 	
 	@JsonProperty("graphLocks")

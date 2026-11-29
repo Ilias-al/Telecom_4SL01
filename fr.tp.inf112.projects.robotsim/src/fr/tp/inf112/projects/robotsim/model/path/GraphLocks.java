@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import fr.tp.inf112.projects.robotsim.model.Position;
@@ -17,6 +18,7 @@ public class GraphLocks implements Serializable{
 	@JsonProperty("serialVersionUID")
 	private static final long serialVersionUID = 7768754867835584352L;
 
+	@JsonIgnore
 	private transient ArrayList<ArrayList<Lock>> lockMatrix;
 	
 	@JsonProperty("dimensionX")
@@ -28,8 +30,11 @@ public class GraphLocks implements Serializable{
 	@JsonProperty("resolution")
 	private final int resolution;
 	
+	public GraphLocks() { super();dimensionX = 0;dimensionY = 0;resolution = 0;}
+	
 	public GraphLocks(int dimensionX, int dimensionY,int resolution) {
 		
+		super();
 		this.dimensionX = dimensionX;
 		this.dimensionY = dimensionY;
 		this.resolution = resolution;

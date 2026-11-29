@@ -53,9 +53,7 @@ public class Controller {
 		this.objectMapper = objectMapper;
 		this.simulationEventTemplate = kafkaTemplate;
 		
-		LOGGER.warning(kafkaTemplate.getProducerFactory().toString());
 		
-		LOGGER.config(objectMapper.getClass().getName());
 		this.portNumber = 8800;
 		
 		
